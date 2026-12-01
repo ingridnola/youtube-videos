@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Winnie and Sonny v2</title>
+<style>@font-face{font-family:'Baloo';src:url('./fonts/Baloo2.ttf') format('truetype');font-weight:400 800;}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { winnieA, sonnyA, winnieB, sonnyB, INK } from './cast2.js';
+const c = document.getElementById('c').getContext('2d');
+window.DUR = 1;
+window.render = () => {
+  c.fillStyle = '#dff0ec'; c.fillRect(0, 0, 1080, 1920);
+  c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 64px Baloo'; c.fillText('WINNIE & SONNY · v2', 540, 110);
+  c.font = '600 34px Baloo'; c.fillText('chibi · Indonesian faces', 540, 160);
+  c.textAlign = 'center'; c.font = '800 42px Baloo';
+  c.fillText('WINNIE', 290, 260); c.fillText('WINNIE (HIJAB)', 790, 260); c.fillText('SONNY', 540, 1100);
+  winnieA(c, 290, 760, 1.2, { mouth: 'chew' }); winnieA(c, 790, 760, 1.2, { mouth: 'smile', hijab: '#d9a7b8' });
+  sonnyA(c, 540, 1620, 1.2, { fan: 0.1 });
+};
+document.fonts.load('800 60px Baloo').then(() => { window.render(0); window.READY = true; });
+</script></body></html>

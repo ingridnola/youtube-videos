@@ -1,13 +1,81 @@
 [
- {"id": "n1", "text": "It's three p.m. Winnie already had lunch. This is snack number three.", "voice": "af_heart", "speed": 1.0, "sub_id": "Jam tiga sore. Winnie sudah makan siang. Ini camilan ketiganya."},
- {"id": "s1", "text": "Didn't you just eat?", "voice": "am_michael", "speed": 0.95, "sub_id": "Bukannya kamu baru makan?"},
- {"id": "w1", "text": "I'm starving.", "voice": "af_nicole", "speed": 1.0, "sub_id": "Aku lapar banget."},
- {"id": "n2", "text": "And it happens every month. About a week before her period.", "voice": "af_heart", "speed": 1.0, "sub_id": "Dan ini terjadi tiap bulan. Sekitar seminggu sebelum haid."},
- {"id": "n3", "text": "Watch her on a thermal camera, two weeks apart. After ovulation, she runs almost half a degree warmer.", "voice": "af_heart", "speed": 1.02, "sub_id": "Lihat dia lewat kamera termal, dua minggu terpisah. Setelah ovulasi, tubuhnya hampir setengah derajat lebih hangat."},
- {"id": "n4", "text": "That's progesterone. It warms her up, and it turns her hunger dial up.", "voice": "af_heart", "speed": 1.0, "sub_id": "Itu progesteron. Ia menghangatkan tubuh, dan memutar naik rasa laparnya."},
- {"id": "n5", "text": "Estrogen usually keeps appetite in check. Right before her period, it drops.", "voice": "af_heart", "speed": 1.0, "sub_id": "Estrogen biasanya menahan nafsu makan. Menjelang haid, kadarnya turun."},
- {"id": "n6", "text": "Studies find women eat about a hundred and seventy extra calories a day in this phase. That's roughly one extra snack.", "voice": "af_heart", "speed": 1.04, "sub_id": "Studi menemukan perempuan makan sekitar 170 kalori ekstra per hari di fase ini. Kira-kira satu camilan tambahan."},
- {"id": "n7", "text": "The sugar cravings? Scientists think carbs give a quick mood boost when hormones dip.", "voice": "af_heart", "speed": 1.02, "sub_id": "Ngidam manis? Ilmuwan menduga karbohidrat memberi dorongan mood cepat saat hormon turun."},
- {"id": "w2", "text": "So I'm not greedy.", "voice": "af_nicole", "speed": 1.0, "sub_id": "Jadi aku bukan rakus."},
- {"id": "s2", "text": "Want mine?", "voice": "am_michael", "speed": 0.92, "sub_id": "Mau punyaku?"}
+ {
+  "id": "n1",
+  "text": "It's three p.m. Winnie already had lunch. This is snack number three.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub_id": "Jam tiga sore. Winnie sudah makan siang. Ini camilan ketiganya.",
+  "sub_en": "It's 3 PM. Winnie already had lunch. This is snack number three."
+ },
+ {
+  "id": "s1",
+  "text": "Didn't you just eat?",
+  "voice": "am_michael",
+  "speed": 0.95,
+  "sub_id": "Bukannya kamu baru makan?"
+ },
+ {
+  "id": "w1",
+  "text": "I'm starving.",
+  "voice": "af_nicole",
+  "speed": 1.0,
+  "sub_id": "Aku lapar banget."
+ },
+ {
+  "id": "n2",
+  "text": "And it happens every month. About a week before her period.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub_id": "Dan ini terjadi tiap bulan. Sekitar seminggu sebelum haid."
+ },
+ {
+  "id": "n3",
+  "text": "Watch her on a thermal camera, two weeks apart. After ovulation, she runs almost half a degree warmer.",
+  "voice": "af_heart",
+  "speed": 1.02,
+  "sub_id": "Lihat dia lewat kamera termal, dua minggu terpisah. Setelah ovulasi, tubuhnya hampir setengah derajat lebih hangat."
+ },
+ {
+  "id": "n4",
+  "text": "That's progesterone. It warms her up, and it turns her hunger dial up.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub_id": "Itu progesteron. Ia menghangatkan tubuh, dan memutar naik rasa laparnya."
+ },
+ {
+  "id": "n5",
+  "text": "Estrogen usually keeps appetite in check. Right before her period, it drops.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub_id": "Estrogen biasanya menahan nafsu makan. Menjelang haid, kadarnya turun."
+ },
+ {
+  "id": "n6",
+  "text": "Studies find women eat about a hundred and seventy extra calories a day in this phase. That's roughly one extra snack.",
+  "voice": "af_heart",
+  "speed": 1.04,
+  "sub_id": "Studi menemukan perempuan makan sekitar 170 kalori ekstra per hari di fase ini. Kira-kira satu camilan tambahan.",
+  "sub_en": "Studies find women eat about 170 extra calories a day in this phase. That's roughly one extra snack."
+ },
+ {
+  "id": "n7",
+  "text": "The sugar cravings? Scientists think carbs give a quick mood boost when hormones dip.",
+  "voice": "af_heart",
+  "speed": 1.02,
+  "sub_id": "Ngidam manis? Ilmuwan menduga karbohidrat memberi dorongan mood cepat saat hormon turun."
+ },
+ {
+  "id": "w2",
+  "text": "So I'm not greedy.",
+  "voice": "af_nicole",
+  "speed": 1.0,
+  "sub_id": "Jadi aku bukan rakus."
+ },
+ {
+  "id": "s2",
+  "text": "Want mine?",
+  "voice": "am_michael",
+  "speed": 0.92,
+  "sub_id": "Mau punyaku?"
+ }
 ]

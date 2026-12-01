@@ -292,25 +292,36 @@ function controlRoom(ctx, t) {
 // ---------------------------------------------------------------- captions (Indonesian), HUD
 const MONO = '"Plex", monospace', CAP = '"Baloo", sans-serif';
 let CHUNKS = [];
+// one cue per sentence (long sentences split in two), English over Indonesian; the sentences of both languages line up
+function splitHalf(x) { const w = x.split(' '); if (x.length <= 48) return [x]; let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(w.slice(0, i).join(' ').length - x.length / 2); if (d < bd) { bd = d; best = i; } } return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
+const sentences = x => x.match(/[^.?!]+[.?!]+|[^.?!]+$/g).map(z => z.trim());
 function buildChunks() {
   CHUNKS = [];
   for (const l of LINES) {
-    const words = l.sub_id.split(' '), groups = []; let cur = [];
-    for (const w of words) { cur.push(w); if (cur.join(' ').length > 16 || /[.,?!]$/.test(w)) { groups.push(cur.join(' ')); cur = []; } }
-    if (cur.length) groups.push(cur.join(' '));
-    const tot = groups.reduce((a, g) => a + g.length, 0), d = DUR[l.id]; let t0 = TL.v[l.id];
-    for (const g of groups) { const dd = d * g.length / tot; CHUNKS.push({ t0, t1: t0 + Math.max(0.55, dd), text: g.toUpperCase() }); t0 += dd; }
+    const E = sentences(l.sub_en || l.text), I = sentences(l.sub_id), pairs = [];
+    for (let i = 0; i < Math.max(E.length, I.length); i++) {
+      const e = E[i] || '', d = I[i] || '', es = splitHalf(e), ds = splitHalf(d);
+      if (es.length === 2 && ds.length === 2) { pairs.push([es[0], ds[0]], [es[1], ds[1]]); } else pairs.push([e, d]);
+    }
+    const tot = pairs.reduce((a, q) => a + q[0].length, 0), dd = DUR[l.id]; let t0 = TL.v[l.id];
+    for (const [e, d] of pairs) { const k = dd * e.length / tot; CHUNKS.push({ t0, t1: t0 + Math.max(0.9, k + (pairs[pairs.length - 1][0] === e ? 0.35 : 0)), en: e, id: d }); t0 += k; }
   }
+  for (let i = 0; i + 1 < CHUNKS.length; i++) CHUNKS[i].t1 = Math.min(CHUNKS[i].t1, CHUNKS[i + 1].t0);
 }
+function wrapLines(ctx, txt, maxW) { const w = txt.split(' '), L = []; let cur = ''; for (const x of w) { const n = cur ? cur + ' ' + x : x; if (ctx.measureText(n).width > maxW && cur) { L.push(cur); cur = x; } else cur = n; } if (cur) L.push(cur); return L; }
 function caption(t) {
   const c = CHUNKS.find(c => t >= c.t0 && t < c.t1); if (!c) return;
-  const pop = 1 + 0.12 * (1 - ease(seg(t, c.t0, 0.12)));
-  hx.save(); hx.translate(W / 2, 1300); hx.scale(pop, pop);
-  hx.font = `800 96px ${CAP}`; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.lineJoin = 'round';
-  const words = c.text.split(' '), lines = []; let cur = '';
-  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (hx.measureText(n).width > 900 && cur) { lines.push(cur); cur = w; } else cur = n; }
-  lines.push(cur);
-  lines.forEach((l, i) => { const y = (i - (lines.length - 1) / 2) * 100; hx.lineWidth = 20; hx.strokeStyle = '#120c16'; hx.strokeText(l, 0, y); hx.fillStyle = '#ffffff'; hx.fillText(l, 0, y); });
+  const pop = 1 + 0.06 * (1 - ease(seg(t, c.t0, 0.12)));
+  hx.save(); hx.textAlign = 'center'; hx.textBaseline = 'alphabetic'; hx.lineJoin = 'round';
+  hx.font = `800 58px ${CAP}`; const EL = wrapLines(hx, c.en, 940);
+  hx.font = `700 42px ${CAP}`; const IL = wrapLines(hx, c.id, 940);
+  const bottom = 1535, h = EL.length * 64 + 10 + IL.length * 50;
+  hx.translate(W / 2, bottom - h); hx.scale(pop, pop);
+  let y = 52;
+  hx.font = `800 58px ${CAP}`;
+  for (const l of EL) { hx.lineWidth = 13; hx.strokeStyle = '#120c16'; hx.strokeText(l, 0, y); hx.fillStyle = '#ffffff'; hx.fillText(l, 0, y); y += 64; }
+  y += 6; hx.font = `700 42px ${CAP}`;
+  for (const l of IL) { hx.lineWidth = 10; hx.strokeStyle = '#120c16'; hx.strokeText(l, 0, y); hx.fillStyle = '#ffe27a'; hx.fillText(l, 0, y); y += 50; }
   hx.restore();
 }
 function halo(fn) { hx.save(); hx.shadowColor = 'rgba(0,0,0,.85)'; hx.shadowBlur = 6; fn(); hx.restore(); }
@@ -364,7 +375,7 @@ function renderFrame(t) {
     const fy = 1080 - 150 * 0.95, a = sMean(285 - 40, fy - 5, 285 + 40, fy + 45, md), b = sMean(800 - 40, fy - 5, 800 + 40, fy + 45, md);
     const hudOn = t < TL.dive[0] + 0.25;
     if (hudOn) { scaleBar(lo, hi); box(285 - 60, fy - 50, 285 + 60, fy + 40, 'DAY 8', a); box(800 - 60, fy - 50, 800 + 60, fy + 40, 'DAY 24', b); }
-    if (hudOn && t > TL.cmp + 1.6) halo(() => { hx.font = `800 120px ${CAP}`; hx.textAlign = 'center'; hx.fillStyle = '#ffd166'; hx.fillText(`+${(b - a).toFixed(1)}°C`, 540, 640); });
+    if (hudOn && t > TL.cmp + 1.6) halo(() => { hx.font = `800 120px ${CAP}`; hx.textAlign = 'center'; hx.fillStyle = '#ffd166'; hx.fillText(`+${(Math.round(b * 10) - Math.round(a * 10)) / 10}°C`, 540, 640); });
     if (t >= TL.dive[0]) {                                                 // the lens opens on her head
       controlRoom(ix, t); inT.needsUpdate = true;
       const k = ease(seg(t, TL.dive[0], TL.dive[1] - TL.dive[0])), r = lerp(70, 2300, k * k), c = [lerp(800, 540, k), lerp(fy, 960, k)];
@@ -398,7 +409,7 @@ window.render = t => renderFrame(t);
   EV.push({ t: 4.4, type: 'cut' }, { t: 7.4, type: 'cut' }, { t: TL.scan[0], type: 'scan', d: TL.scan[1] - TL.scan[0] }, { t: TL.cmp, type: 'cut' }, { t: TL.cmp + 1.6, type: 'beep' });
   EV.push({ t: TL.dive[0], type: 'lens' }, { t: 18.9, type: 'dial', d: 1.6 }, { t: TL.estrogenOff + 0.2, type: 'jump' }, { t: TL.estrogenOff + 0.3, type: 'steps', d: 2.3 });
   EV.push({ t: TL.counter + 0.2, type: 'count', d: 2.2 }, { t: TL.counter + 3.2, type: 'pop' }, { t: TL.sugar, type: 'sugar', d: 4.4 }, { t: TL.out[0], type: 'lens' }, { t: TL.slide, type: 'slide' });
-  for (const c of CHUNKS) EV.push({ t: c.t0, type: 'sub', t1: c.t1, text: c.text });
+  for (const c of CHUNKS) EV.push({ t: c.t0, type: 'sub', t1: c.t1, en: c.en, id: c.id });
   window.EV = EV.sort((a, b) => a.t - b.t);
   renderFrame(0);
   window.READY = true;

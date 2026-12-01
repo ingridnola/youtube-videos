@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { winnie, sonny, setBoil, T2G, Pen, ell, smooth, bez, eyes, LINE } from './toon.js';
+import { setBoil, T2G, Pen, ell, smooth, bez, eyes, LINE } from './toon.js';
+import { winnieA, sonnyA, setMode } from './cast2.js';
 
 const W = 1080, H = 1920, FPS = 24;
 const SW = 270, SH = 480;                        // the thermal sensor grid (blown up to the frame)
@@ -174,8 +175,8 @@ const speaking = (id, t) => t >= TL.v[id] && t < TL.v[id] + (DUR[id] || 1);
 const ease = k => k * k * (3 - 2 * k), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, seg = (t, a, d) => clamp((t - a) / d, 0, 1);
 
 // office framing: [t, centre x, centre y, zoom] in base pixels; equal times are hard cuts
-const VK = [[0, 540, 960, 1.0], [4.399, 560, 930, 1.06], [4.4, 560, 900, 1.22], [7.399, 575, 890, 1.28], [7.4, 250, 800, 1.55], [11.199, 262, 806, 1.62],
-  [11.2, 330, 870, 1.55], [17.2, 330, 870, 1.55], [40.4, 560, 900, 1.22], [43.9, 560, 905, 1.26], [45.5, 540, 960, 1.0]];
+const VK = [[0, 540, 960, 1.0], [4.399, 560, 930, 1.06], [4.4, 560, 900, 1.22], [7.399, 575, 890, 1.28], [7.4, 250, 880, 1.5], [11.199, 262, 886, 1.56],
+  [11.2, 300, 900, 1.45], [17.2, 300, 900, 1.45], [40.4, 560, 900, 1.22], [43.9, 560, 905, 1.26], [45.5, 540, 960, 1.0]];
 function viewAt(t) {
   for (let i = 1; i < VK.length; i++) if (t <= VK[i][0]) { const a = VK[i - 1], b = VK[i], k = ease(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)); return { cx: lerp(a[1], b[1], k), cy: lerp(a[2], b[2], k), z: lerp(a[3], b[3], k) }; }
   const l = VK[VK.length - 1]; return { cx: l[1], cy: l[2], z: l[3] };
@@ -184,7 +185,7 @@ const toScr = (v, x, y) => [W / 2 + (x - v.cx) * v.z, H / 2 + (y - v.cy) * v.z];
 function setView(v) { camera.setViewOffset(W * v.z, H * v.z, v.cx * v.z - W / 2, v.cy * v.z - H / 2, W, H); camera.updateProjectionMatrix(); }
 
 // ---------------------------------------------------------------- the office cast + the foreground desk
-const WIN = [290, 1080, 1.08], SON = [800, 1090, 1.06];
+const WIN = [285, 1190, 1.45], SON = [765, 1190, 1.45];
 function chipsBag(p, x, y, s, open) {
   p.shape(smooth([[x - 70 * s, y - 110 * s], [x + 70 * s, y - 116 * s], [x + 82 * s, y + 40 * s], [x - 80 * s, y + 44 * s]], 1), { fill: '#ffcd3c', T: 22.5, shade: [[[[x + 20 * s, y - 130 * s], [x + 100 * s, y - 130 * s], [x + 100 * s, y + 60 * s], [x + 30 * s, y + 60 * s]], '#f0b020', 22.4]] });
   p.shape(ell(x, y - 40 * s, 36 * s, 30 * s), { fill: '#e2474b', T: 22.5, line: 5 });
@@ -206,15 +207,21 @@ function desk(ctx, mode, v, t) {
   for (let i = 0; i < 9; i++) p.line([[700 + i * 34, 1452], [722 + i * 34, 1452]], 6, '#9aa3b5');
   const k = ease(seg(t, TL.slide, 0.6)); chipsBag(p, lerp(930, 600, k), 1436, 0.55, false);
 }
+function drawWinnie(ctx, mode, x, y, s, t, o) { setMode(ctx, mode === 'tmp' ? 'tmp' : 'col', o.dT || 0); winnieA(ctx, x, y, s, o); setMode(ctx, 'col'); }
+function drawSonny(ctx, mode, x, y, s, t, o) { setMode(ctx, mode === 'tmp' ? 'tmp' : 'col', o.dT || 0); sonnyA(ctx, x, y, s, o); setMode(ctx, 'col'); }
 function cast(ctx, mode, v, t, dT = 0) {
+  const tw = Math.floor(t * 12) % 2;
   const chew = (t < 4.6) || (t > 7.4 && t < 11.0) || (t >= TL.out[0] && t < TL.v.w2), wTalk = speaking('w1', t) || speaking('w2', t);
   const sTalk = speaking('s1', t) || speaking('s2', t);
   const [wx, wy] = toScr(v, WIN[0], WIN[1]); const [sx, sy] = toScr(v, SON[0], SON[1]);
-  winnie(ctx, mode, wx, wy, WIN[2] * v.z, t, { prop: 'sandwich', bite: chew && (t % 1.6) < 0.35, shiver: 0, dT,
-    mouth: wTalk ? 'talk' : chew ? 'chew' : (t > TL.v.w2 + 1.2 ? 'smile' : 'chew'), look: (t > 4.4 && t < 7.4) || t > 43 ? [0.9, 0] : [0.2, -0.3], brow: t > 43 ? -0.2 : 0.4, lid: t > 43 ? 0.25 : 0.12 });
-  sonny(ctx, mode, sx, sy, SON[2] * v.z, t, { mouth: sTalk ? 'talk' : (t > 4.4 && t < 7.4 ? 'flat' : null), look: [-0.9, 0.1], lid: 0.5, brow: speaking('s1', t) ? 0.5 : -0.15, dT });
+  const breathe = 1 + 0.012 * Math.sin(Math.floor(t * 12) / 12 * 2.4);
+  drawWinnie(ctx, mode, wx, wy, WIN[2] * v.z * breathe, t, { bite: chew && (t % 1.6) < 0.35, dT,
+    mouth: wTalk ? (tw ? 'open' : 'smile') : chew ? (tw ? 'chew' : 'neutral') : (t > TL.v.w2 + 1.2 ? 'smile' : 'neutral'),
+    look: (t > 4.4 && t < 7.4) || t > 43 ? 0.8 : 0, worried: t > 7.4 && t < 11.2 });
+  drawSonny(ctx, mode, sx, sy, SON[2] * v.z * breathe, t, { mouth: sTalk ? (tw ? 'open' : 'smug') : (t > 4.4 && t < 7.4 ? 'neutral' : 'smug'),
+    look: -0.8, lid: 0.42, raised: speaking('s1', t), fan: 0.25 * Math.sin(Math.floor(t * 12) / 12 * 2 * Math.PI * 2.2), dT });
   desk(ctx, mode, v, t);
-  return { winHead: toScr(v, WIN[0], WIN[1] - 150 * WIN[2]) };
+  return { winHead: toScr(v, WIN[0], WIN[1] - 130 * WIN[2]) };
 }
 
 // ---------------------------------------------------------------- inside her head: the appetite control room (2D)
@@ -362,17 +369,17 @@ function renderFrame(t) {
     const v = viewAt(t); office(t, v, true);
     const sp = ease(seg(t, TL.scan[0], TL.scan[1] - TL.scan[0])); U.uSplit.value = sp * 1.02; U.uLo.value = 24; U.uHi.value = 38;
     if (sp * H > 420) scaleBar(24, 38);
-    const hd = toScr(v, WIN[0], WIN[1] - 175 * WIN[2]);
+    const hd = toScr(v, WIN[0], WIN[1] - 150 * WIN[2]);
     if (sp * H > hd[1] + 60) halo(() => { hx.strokeStyle = '#fff'; hx.lineWidth = 3; hx.beginPath(); hx.arc(hd[0], hd[1], 18, 0, 7); hx.stroke(); hx.font = `600 36px ${MONO}`; hx.fillStyle = '#fff'; hx.fillText(sAt(hd[0], hd[1]).toFixed(1) + '°C', hd[0] + 40, hd[1] + 12); });
   } else if (t < TL.dive[1]) {                                             // same Winnie, two weeks apart, one locked scale
     const lo = 22, hi = 36; U.uMode.value = 1; U.uLo.value = lo; U.uHi.value = hi;
-    const P = [[285, 1080, 0.95, 0, 'DAY 8'], [800, 1080, 0.95, 0.4, 'DAY 24']];
+    const P = [[285, 1150, 1.25, 0, 'DAY 8'], [800, 1150, 1.25, 0.4, 'DAY 24']];
     tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, W, H); tx.filter = 'blur(5px)';
-    for (const [x, y, s, dT] of P) { winnie(tx, 'tmp', x, y, s, t, { prop: 'sandwich', shiver: 0, mouth: 'chew', dT }); }
+    for (const [x, y, s, dT] of P) drawWinnie(tx, 'tmp', x, y, s, t, { mouth: 'neutral', dT });
     { const g = Math.round(T2G(22.2) * 255); tx.fillStyle = `rgb(${g},${g},${g})`; tx.fillRect(0, 1420, W, H); }
     tx.filter = 'none'; tmpT.needsUpdate = true; sensorMat.uniforms.uRoomT.value = 22; sensor(0);
     const md = tx.getImageData(0, 0, W, H).data;
-    const fy = 1080 - 150 * 0.95, a = sMean(285 - 40, fy - 5, 285 + 40, fy + 45, md), b = sMean(800 - 40, fy - 5, 800 + 40, fy + 45, md);
+    const fy = 1150 - 120 * 1.25, a = sMean(285 - 50, fy - 10, 285 + 50, fy + 50, md), b = sMean(800 - 50, fy - 10, 800 + 50, fy + 50, md);
     const hudOn = t < TL.dive[0] + 0.25;
     if (hudOn) { scaleBar(lo, hi); box(285 - 60, fy - 50, 285 + 60, fy + 40, 'DAY 8', a); box(800 - 60, fy - 50, 800 + 60, fy + 40, 'DAY 24', b); }
     if (hudOn && t > TL.cmp + 1.6) halo(() => { hx.font = `800 120px ${CAP}`; hx.textAlign = 'center'; hx.fillStyle = '#ffd166'; hx.fillText(`+${(Math.round(b * 10) - Math.round(a * 10)) / 10}°C`, 540, 640); });
@@ -385,7 +392,7 @@ function renderFrame(t) {
   else {                                                                   // back out to the office, then the payoff
     const v = viewAt(t); office(t, v, false);
     if (t < TL.out[1] + 0.5) {
-      const hd = toScr(v, WIN[0], WIN[1] - 150 * WIN[2]), k = ease(seg(t, TL.out[0], TL.out[1] - TL.out[0])), r = lerp(2300, 0.1, Math.sqrt(k)), c = [lerp(540, hd[0], k), lerp(960, hd[1], k)];
+      const hd = toScr(v, WIN[0], WIN[1] - 130 * WIN[2]), k = ease(seg(t, TL.out[0], TL.out[1] - TL.out[0])), r = lerp(2300, 0.1, Math.sqrt(k)), c = [lerp(540, hd[0], k), lerp(960, hd[1], k)];
       if (t < TL.out[1]) { controlRoom(ix, t); inT.needsUpdate = true; U.uIris.value.set(c[0], c[1], r, 1); }
       ring(c[0], c[1], Math.max(r, 30), t < TL.out[1] ? seg(k, 0.3, 0.3) : 1 - seg(t, TL.out[1], 0.4));
     }

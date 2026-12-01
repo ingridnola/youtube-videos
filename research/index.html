@@ -6,7 +6,7 @@
 /* Layout: a research brief — verdict first, then evidence blocks; thermal-camera accents (iron palette) as the only colour. */
 :root{ --bg:#f5f4f7; --surface:#ffffff; --ink:#1d1424; --muted:#5f5868; --rule:#e1dde7; --hot:#e8601a; --warm:#f5a623; --cold:#4d2a94; --ok:#1f8a5b;
   --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141018; --surface:#1d1823; --ink:#efe9f5; --muted:#ab a3b6; --muted:#aaa2b5; --rule:#332b3b; --cold:#a98ae6; color-scheme:dark; } }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141018; --surface:#1d1823; --ink:#efe9f5; --muted:#aaa2b5; --rule:#332b3b; --cold:#a98ae6; color-scheme:dark; } }
 :root[data-theme="dark"]{ --bg:#141018; --surface:#1d1823; --ink:#efe9f5; --muted:#aaa2b5; --rule:#332b3b; --cold:#a98ae6; color-scheme:dark; }
 body{ background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.6; }
 .wrap{ max-width:900px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:40px 80px; display:grid; gap:40px; }
@@ -85,14 +85,38 @@ td.n{ font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:no
 </section>
 
 <section>
-  <h2>4. Audience and niche</h2>
+  <h2>4. The niche: animated women's-body Shorts already exist, and they're big</h2>
+  <p><b>Correction to my first draft:</b> this space is not empty. Two 2D cartoon channels own it, and a crowd of 3D anatomy channels fills the rest. Checked on YouTube on 1 Dec 2026 (subscriber and view counts as shown on the channel pages).</p>
+  <div class="tw"><table>
+    <tr><th>Channel</th><th>Size</th><th>Style and topics</th><th>Top Shorts</th></tr>
+    <tr><td><b>Health Cartoons</b> (verified)</td><td class="n">211K subs · 436 videos</td><td>2D cartoon <b>organs with faces</b> (a uterus with big eyes is the star). Pregnancy, IVF, twins, periods, birth defects. One-word captions.</td><td class="n">53M · 9.2M · 5.3M · 4.7M</td></tr>
+    <tr><td><b>E2DHealth</b></td><td class="n">163K subs · 533 videos</td><td>2D cartoon organs and babies with faces. Pregnancy, postpartum, breastfeeding, plus random health and animal topics. Shock titles with emojis.</td><td class="n">6.7M · 6.7M · 6.6M · 5.8M</td></tr>
+    <tr><td><b>Dandelion Medical Animation</b></td><td class="n">2.59M subs</td><td>Realistic 3D medical animation, reproductive and sexual health ("shedding light on the unspoken").</td><td class="n">16.7M (long-form)</td></tr>
+    <tr><td>Dozens of 3D anatomy Shorts channels</td><td class="n">varies</td><td>Realistic 3D organs, no characters, no story: menstrual cycle, uterus, pelvic anatomy. A few hit 7–16M; most new uploads get hundreds of views.</td><td class="n">16M · 15M · 13M · 9.2M</td></tr>
+    <tr><td>Story / nostalgia Shorts</td><td class="n">varies</td><td>First-period stories, "90s period taboos" in an AI Ghibli look. Emotional, relatable, no science.</td><td class="n">5.4M · 3.1M · 1.6M</td></tr>
+  </table></div>
+  <h3>What this tells us</h3>
   <ul>
-    <li><b>Women's body education is underserved for short, animated, curious formats.</b> Existing players are mostly doctors talking to camera (e.g. Dr. Deepthi, long-form) or a studio series (Seeker's "Body Language"). I found no animated, story-led Shorts channel owning this space. That's a gap, not proof of demand: I couldn't access search-volume data.</li>
-    <li><b>Seeker reports women's viewership of its health content up 13% year on year</b> (their own figure).</li>
-    <li><b>"Facts and curiosities" framing</b> (why, how come) avoids much of the scrutiny that medical-advice channels get.</li>
-    <li><b>Who pays to reach this audience:</b> women 18–40, high purchase intent for wellness, apps and comfort products. That's what sponsors buy.</li>
+    <li><b>Demand is proven.</b> Women's body topics pull millions of views per Short in an animated format.</li>
+    <li><b>Organs-as-characters is the winning look</b> (Health Cartoons, E2DHealth). Our Red the blood cell fits that grammar.</li>
+    <li><b>Their topics cluster on pregnancy, birth and medical procedures</b>, framed as shock ("Born Without a Womb?!"). Everyday "why does my body do this" questions are less covered.</li>
+    <li><b>Nobody pairs organs with a recurring human cast and a story frame.</b> Health Cartoons and E2DHealth have no Winnie & Sonny. Story channels have no science.</li>
+    <li><b>Nobody has a signature device like the thermal camera.</b></li>
+    <li><b>Generic versions of our pilot topic flop:</b> "Why women feel colder" Shorts from many channels sit at 300–1,400 views. The topic only works if our execution is clearly better.</li>
+    <li><b>Ad risk:</b> sexual and graphic reproductive content invites limited ads and age limits. Stay on everyday body science, keep thumbnails clean.</li>
   </ul>
-  <p class="src">Sources: <a href="https://shortyawards.com/14th/body-language" target="_blank" rel="noopener">Shorty Awards: Body Language</a> · <a href="https://playboard.co/en/search?q=Puberty" target="_blank" rel="noopener">Playboard</a> · <a href="https://fluxnote.io/guides/faceless-medical-facts-youtube-channel-guide" target="_blank" rel="noopener">Fluxnote medical facts</a> · <a href="https://www.modash.io/find-influencers/youtube/health/female" target="_blank" rel="noopener">Modash</a></p>
+  <h3>Our position</h3>
+  <p><b>"Everyday women's body questions, told as a story with Winnie & Sonny, solved by going inside the body (organs with faces) and proved with the thermal camera, with sources."</b> Story from the story channels, science and organ characters from Health Cartoons, a proof device nobody has.</p>
+  <h3>Topic ideas that fit (to validate in YouTube's Research tab)</h3>
+  <ul>
+    <li>Why you're hungrier before your period</li>
+    <li>Why period cramps hurt (the uterus is a muscle)</li>
+    <li>Why your hands and feet go cold first (episode 1, thermal camera)</li>
+    <li>Why you wake up at 3 a.m. before your period</li>
+    <li>Why women get more UTIs than men</li>
+    <li>Why your body temperature rises after ovulation (thermal camera again)</li>
+  </ul>
+  <p class="src">Channel pages: <a href="https://www.youtube.com/@HealthCartoons" target="_blank" rel="noopener">Health Cartoons</a> · <a href="https://www.youtube.com/@E2Dhealth" target="_blank" rel="noopener">E2DHealth</a> · <a href="https://www.youtube.com/@DandelionMedicalAnimation" target="_blank" rel="noopener">Dandelion Medical Animation</a> · other background: <a href="https://shortyawards.com/14th/body-language" target="_blank" rel="noopener">Seeker "Body Language"</a> · <a href="https://fluxnote.io/guides/faceless-medical-facts-youtube-channel-guide" target="_blank" rel="noopener">Fluxnote medical facts</a></p>
 </section>
 
 <section>
@@ -112,7 +136,7 @@ td.n{ font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:no
     <li><b>Language: English</b> for reach and sponsor value. (Indonesian Shorts clearly get views, see konon, but I have no reliable CPM comparison.)</li>
     <li><b>Cadence:</b> 2–3 Shorts a week + 1 long-form deep dive every 2 weeks, same cast and world.</li>
     <li><b>Every Short points to its long-form</b> (related video link), and every video has one relevant affiliate link + sources in the description.</li>
-    <li><b>Topic filter</b> (the scriptwriting system will enforce it): women ask it, school skipped it, a real source exists, it's ad-safe, and it can carry a sponsor or affiliate.</li>
+    <li><b>Topic filter</b> (the scriptwriting system will enforce it): women ask it, school skipped it, a real source exists, it's ad-safe, it can carry a sponsor or affiliate, and <b>the big channels haven't already made it</b>.</li>
     <li><b>Voice:</b> TTS for now. Your recording or a voice clone later (with YouTube's disclosure ticked).</li>
   </ol>
 </section>

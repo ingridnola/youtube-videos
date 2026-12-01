@@ -369,7 +369,7 @@ function renderFrame(t) {
     const v = viewAt(t); office(t, v, true);
     const sp = ease(seg(t, TL.scan[0], TL.scan[1] - TL.scan[0])); U.uSplit.value = sp * 1.02; U.uLo.value = 24; U.uHi.value = 38;
     if (sp * H > 420) scaleBar(24, 38);
-    const hd = toScr(v, WIN[0], WIN[1] - 150 * WIN[2]);
+    const hd = toScr(v, WIN[0], WIN[1] - 105 * WIN[2]);
     if (sp * H > hd[1] + 60) halo(() => { hx.strokeStyle = '#fff'; hx.lineWidth = 3; hx.beginPath(); hx.arc(hd[0], hd[1], 18, 0, 7); hx.stroke(); hx.font = `600 36px ${MONO}`; hx.fillStyle = '#fff'; hx.fillText(sAt(hd[0], hd[1]).toFixed(1) + '°C', hd[0] + 40, hd[1] + 12); });
   } else if (t < TL.dive[1]) {                                             // same Winnie, two weeks apart, one locked scale
     const lo = 22, hi = 36; U.uMode.value = 1; U.uLo.value = lo; U.uHi.value = hi;

@@ -1,6 +1,6 @@
 1
 00:00:00,400 --> 00:00:04,669
-It's three p.m. Winnie already had lunch. This is snack number three.
+It's 3 PM. Winnie already had lunch. This is snack number three.
 
 2
 00:00:04,700 --> 00:00:06,260
@@ -28,7 +28,7 @@ Estrogen usually keeps appetite in check. Right before her period, it drops.
 
 8
 00:00:28,100 --> 00:00:35,444
-Studies find women eat about a hundred and seventy extra calories a day in this phase. That's roughly one extra snack.
+Studies find women eat about 170 extra calories a day in this phase. That's roughly one extra snack.
 
 9
 00:00:35,500 --> 00:00:40,606

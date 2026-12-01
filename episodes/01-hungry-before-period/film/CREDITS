@@ -1,0 +1,8 @@
+Why Am I So Hungry Before My Period? — episode 01
+
+Voices: Kokoro TTS (Apache-2.0), voices af_heart (narrator), af_nicole (Winnie), am_michael (Sonny). Temporary until the creator's own recording.
+Music and sound effects: synthesized in code (mix.py, core/audio/sfx.py from Lemo-Opuscar, MIT).
+Fonts: Baloo 2 (SIL OFL 1.1), IBM Plex Mono (SIL OFL 1.1) — licence texts in fonts/.
+3D: three.js (MIT) RoomEnvironment and RoundedBoxGeometry.
+Render tools: Lemo-Opuscar core/ (MIT), github.com/lemomo-ai/lemo-opuscar.
+Facts and sources: ../FACTS.md

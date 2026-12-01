@@ -24,6 +24,12 @@ const circ = (x, y, r) => c => c.arc(x, y, r, 0, Math.PI * 2);
 const oval = (x, y, rx, ry, a = 0) => c => c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
 function eye(c, x, y, rx, ry, o = {}) {
   x += (o.look || 0) * rx * 0.5;
+  if (o.blink || o.happy) {
+    if (MODE === 'tmp') return;
+    c.beginPath(); if (o.happy) { c.moveTo(x - rx * 1.1, y + 3); c.quadraticCurveTo(x, y - ry * 1.3, x + rx * 1.1, y + 3); } else { c.moveTo(x - rx * 1.1, y); c.quadraticCurveTo(x, y + ry * 0.7, x + rx * 1.1, y); }
+    c.lineWidth = 6; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); return;
+  }
+  if (o.shock) { S(c, oval(x, y, rx * 1.5, ry * 1.4), '#ffffff', 5); S(c, circ(x, y, rx * 0.45), INK, 0); return; }
   S(c, oval(x, y, rx, ry), INK, 0);
   S(c, circ(x + rx * 0.35, y - ry * 0.4, Math.max(2.5, rx * 0.32)), '#ffffff', 0);
   if (o.lid) { c.save(); c.beginPath(); c.rect(x - rx - 3, y - ry - 3, rx * 2 + 6, (ry * 2 + 6) * o.lid); c.fillStyle = MODE === 'tmp' ? tg(o.skin) : o.skin; c.fill(); c.restore(); c.beginPath(); c.moveTo(x - rx - 2, y - ry + ry * 2 * o.lid); c.lineTo(x + rx + 2, y - ry + ry * 2 * o.lid); c.lineWidth = 5; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); }
@@ -73,8 +79,10 @@ export function winnieA(c, x, y, s, o = {}) {
   else S(c, circ(0, -130, 110), SK);
   const fy = HJ ? 12 : 0;
   S(c, oval(-62, -92 + fy * 0.3, 20, 11), 'rgba(226,96,90,.45)', 0); S(c, oval(62, -92 + fy * 0.3, 20, 11), 'rgba(226,96,90,.45)', 0);
-  eye(c, -38, -120 + fy * 0.4, 12, 15, { look: o.look }); eye(c, 38, -120 + fy * 0.4, 12, 15, { look: o.look });
-  brow(c, -38, -150 + fy * 0.6, 16, o.worried ? 8 : 2); brow(c, 38, -150 + fy * 0.6, 16, o.worried ? -8 : -2);
+  const eo = { look: o.look, blink: o.blink, happy: o.happy, shock: o.shock };
+  eye(c, -38, -120 + fy * 0.4, 12, 15, eo); eye(c, 38, -120 + fy * 0.4, 12, 15, eo);
+  const by = o.shock ? -14 : 0;
+  brow(c, -38, -150 + fy * 0.6 + by, 16, o.worried ? 8 : o.shock ? 4 : 2); brow(c, 38, -150 + fy * 0.6 + by, 16, o.worried ? -8 : o.shock ? -4 : -2);
   S(c, oval(0, -98, 10, 7), '#a8613c', 0);           // a small round nose (a little red from the cold)
   mouth(c, 0, -72, o.mouth || 'smile');
   if (HJ) { c.restore(); return; }
@@ -103,8 +111,9 @@ export function sonnyA(c, x, y, s, o = {}) {
   // head
   S(c, circ(0, -130, 110), SK);
   S(c, oval(-64, -94, 18, 10), 'rgba(196,84,60,.4)', 0); S(c, oval(64, -94, 18, 10), 'rgba(196,84,60,.4)', 0); S(c, oval(0, -98, 11, 8), '#8c522f', 0);
-  eye(c, -40, -120, 12, 16, { lid: o.lid ?? 0.42, skin: SK, look: o.look }); eye(c, 40, -120, 12, 16, { lid: o.lid ?? 0.42, skin: SK, look: o.look });
-  brow(c, -40, -152, 16, o.raised ? 7 : -1); brow(c, 40, -152, 16, o.raised ? -7 : 1);
+  const eo = { lid: o.shock || o.happy ? 0 : (o.lid ?? 0.42), skin: SK, look: o.look, blink: o.blink, happy: o.happy, shock: o.shock };
+  eye(c, -40, -120, 12, 16, eo); eye(c, 40, -120, 12, 16, eo);
+  brow(c, -40, -152 - (o.raised || o.shock ? 10 : 0), 16, o.raised ? 7 : -1); brow(c, 40, -152 - (o.raised || o.shock ? 10 : 0), 16, o.raised ? -7 : 1);
   mouth(c, 6, -76, o.mouth || 'smug', 1.1);
   // quiff + sunglasses on top
   S(c, c => { c.moveTo(-106, -160); c.bezierCurveTo(-118, -238, -50, -266, 0, -252); c.bezierCurveTo(52, -292, 138, -252, 106, -160); c.bezierCurveTo(96, -200, 40, -214, 30, -186); c.bezierCurveTo(0, -214, -80, -214, -106, -160); }, '#16110f');

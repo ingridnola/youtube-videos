@@ -4,7 +4,7 @@ a hard stop before the payoff. Writes out/mix.wav (48 kHz stereo). Run with the 
 import json, os, sys
 import numpy as np, soundfile as sf, soxr
 LIB = os.environ['LIB']; sys.path.insert(0, LIB)
-from core.audio.sfx import SR, bp, lp, hp, add, compress, limit, click, whoosh, pop, thump, step, noise, env_exp, t_
+from core.audio.sfx import SR, bp, lp, hp, add, compress, limit, click, whoosh, pop, thump, step, noise, env_exp, t_, ding, creak
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, 'events.json'))); EV = D['ev']; DUR = D['dur']
 N = int(DUR * SR); rng = np.random.default_rng(3)
@@ -74,6 +74,16 @@ for e in EV:
         for k in range(26):
             tk = t + (k * 0.173) % 3.6 + 0.6
             add(fx, hp(click(1.2 + (k % 5) * 0.1, 0.8), 1500), tk, 0.18, ((k * 389) % 920) / 460 - 1)
+    elif ty == 'whip': add(fx, hp(whoosh(0.22, 1.0), 400), t, 0.35, 0.3)
+    elif ty == 'brow': add(fx, np.sin(2 * np.pi * np.cumsum(500 + 900 * t_(0.15) / 0.15) / SR) * env_exp(0.15, 0.06), t, 0.18, 0.3)
+    elif ty == 'gulp': add(fx, lp(np.sin(2 * np.pi * np.cumsum(220 - 120 * t_(0.2) / 0.2) / SR) * env_exp(0.2, 0.08), 1200), t, 0.4, -0.3)
+    elif ty == 'ding': add(fx, ding(1.0), t, 0.22)
+    elif ty == 'creak':
+        for k in range(int(e['d'] / 0.7)): add(fx, creak(0.8), t + k * 0.7, 0.18, 0.1)
+    elif ty == 'strain': add(fx, lp(noise(0.6), 500) * np.sin(np.pi * t_(0.6) / 0.6), t, 0.2, -0.4)
+    elif ty == 'boing':
+        tt = t_(0.5); add(fx, np.sin(2 * np.pi * np.cumsum(180 + 120 * np.sin(2 * np.pi * 9 * tt)) / SR) * env_exp(0.5, 0.18), t, 0.3)
+    elif ty == 'crinkle': add(fx, bp(noise(0.4), 2500, 8000) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 23 * t_(0.4)))) * env_exp(0.4, 0.2), t, 0.25, 0.4)
     elif ty == 'slide': add(fx, bp(noise(0.5), 400, 3000) * np.sin(np.pi * t_(0.5) / 0.5), t, 0.3, 0.2)
 # ---------------- voices
 for e in EV:

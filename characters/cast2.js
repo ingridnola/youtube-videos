@@ -1,16 +1,38 @@
 // Winnie & Sonny v2 — redesigned from scratch: clean bezier shapes, clear proportions, simple faces.
 // A = chibi (round head, bean body). B = slim (3 heads tall). Every part is one closed curve, filled flat, outlined in ink.
 export const INK = '#241a2e';
-function S(c, path, fill, lw = 6) { c.beginPath(); path(c); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); } }
+// Temperature mode: the same drawing, every fill replaced by its surface temperature (grey 20..40 °C), no ink lines.
+let MODE = 'col', DT = 0;
+const TT = { '#c98d62': 33.8, '#a8693f': 35.0, '#a8613c': 33.3, '#1f1714': 28.0, '#16110f': 30.5, '#f6ead0': 26.5, '#e6d3a8': 26.6, '#e85a5a': 25.5,
+  '#2aa198': 27.4, '#f2857a': 25.8, '#4d6aa8': 26.0, '#6b4430': 25.0, '#ffc93d': 31.6, '#c9a46b': 30.0, '#2b2533': 23.5, '#ffffff': 33.0,
+  '#241a2e': 33.2, '#8a2d3b': 34.6, '#e8b866': 24.5, '#7ccb6b': 24.5, '#e8574d': 24.5, '#f3cd8c': 24.5, '#6c7ba8': 23.5, '#9fdcff': 33.0, '#8c522f': 34.6 };
+const tg = f => { const T = TT[f]; if (T == null) return null; const g = Math.round(Math.max(0, Math.min(1, (T + DT - 20) / 20)) * 255); return `rgb(${g},${g},${g})`; };
+export function setMode(c, m, dT = 0) {
+  MODE = m; DT = dT;
+  if (m === 'tmp' && !c._wrapped) { const real = c.stroke.bind(c); c.stroke = () => { if (c._allow) real(); }; c._wrapped = true; }
+}
+function S(c, path, fill, lw = 6) {
+  if (MODE === 'tmp') { const g = fill && tg(fill); if (!g) return; c.beginPath(); path(c); c.closePath(); c.fillStyle = g; c.fill(); return; }
+  c.beginPath(); path(c); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); } }
 function tube(c, pts, w, fill) {          // a limb: an ink stroke with a colour stroke inside
-  for (const [ww, col] of [[w + 12, INK], [w, fill]]) { c.beginPath(); c.moveTo(...pts[0]); if (pts.length === 3) c.quadraticCurveTo(...pts[1], ...pts[2]); else c.lineTo(...pts[1]); c.lineWidth = ww; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); }
+  const passes = MODE === 'tmp' ? [[w + 12, tg(fill)]] : [[w + 12, INK], [w, fill]];
+  c._allow = true;
+  for (const [ww, col] of passes) { if (!col) continue; c.beginPath(); c.moveTo(...pts[0]); if (pts.length === 3) c.quadraticCurveTo(...pts[1], ...pts[2]); else c.lineTo(...pts[1]); c.lineWidth = ww; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); }
+  c._allow = false;
 }
 const circ = (x, y, r) => c => c.arc(x, y, r, 0, Math.PI * 2);
 const oval = (x, y, rx, ry, a = 0) => c => c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
 function eye(c, x, y, rx, ry, o = {}) {
+  x += (o.look || 0) * rx * 0.5;
+  if (o.blink || o.happy) {
+    if (MODE === 'tmp') return;
+    c.beginPath(); if (o.happy) { c.moveTo(x - rx * 1.1, y + 3); c.quadraticCurveTo(x, y - ry * 1.3, x + rx * 1.1, y + 3); } else { c.moveTo(x - rx * 1.1, y); c.quadraticCurveTo(x, y + ry * 0.7, x + rx * 1.1, y); }
+    c.lineWidth = 6; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); return;
+  }
+  if (o.shock) { S(c, oval(x, y, rx * 1.5, ry * 1.4), '#ffffff', 5); S(c, circ(x, y, rx * 0.45), INK, 0); return; }
   S(c, oval(x, y, rx, ry), INK, 0);
   S(c, circ(x + rx * 0.35, y - ry * 0.4, Math.max(2.5, rx * 0.32)), '#ffffff', 0);
-  if (o.lid) { c.save(); c.beginPath(); c.rect(x - rx - 3, y - ry - 3, rx * 2 + 6, (ry * 2 + 6) * o.lid); c.fillStyle = o.skin; c.fill(); c.restore(); c.beginPath(); c.moveTo(x - rx - 2, y - ry + ry * 2 * o.lid); c.lineTo(x + rx + 2, y - ry + ry * 2 * o.lid); c.lineWidth = 5; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); }
+  if (o.lid) { c.save(); c.beginPath(); c.rect(x - rx - 3, y - ry - 3, rx * 2 + 6, (ry * 2 + 6) * o.lid); c.fillStyle = MODE === 'tmp' ? tg(o.skin) : o.skin; c.fill(); c.restore(); c.beginPath(); c.moveTo(x - rx - 2, y - ry + ry * 2 * o.lid); c.lineTo(x + rx + 2, y - ry + ry * 2 * o.lid); c.lineWidth = 5; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); }
 }
 function brow(c, x, y, w, tilt) { c.beginPath(); c.moveTo(x - w, y + tilt); c.quadraticCurveTo(x, y - 6, x + w, y - tilt); c.lineWidth = 6; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); }
 function mouth(c, x, y, kind, s = 1) {
@@ -47,7 +69,7 @@ export function winnieA(c, x, y, s, o = {}) {
   // arms hugging the sandwich (or the mug)
   tube(c, [[-78, 10], [-104, 92], [-34, 104]], 34, TOP); tube(c, [[78, 10], [104, 92], [34, 104]], 34, TOP);
   if (o.prop === 'mug') { S(c, c => c.roundRect(-30, 52, 60, 66, 10), '#ffffff'); S(c, oval(0, 56, 30, 8), '#6b3d26', 4); }
-  else sandwich(c, 0, 80 - (o.bite ? 20 : 0), 0.85);
+  else sandwich(c, 0, 74 - (o.bite ? 24 : 0), 1.15);
   S(c, circ(-30, 104, 17), SK, 5); S(c, circ(30, 104, 17), SK, 5);
   // scarf (not with the hijab)
   if (!HJ) { S(c, c => c.roundRect(-74, -42, 148, 40, 20), '#2aa198'); S(c, c => c.roundRect(28, -18, 34, 86, 14), '#2aa198');
@@ -57,8 +79,10 @@ export function winnieA(c, x, y, s, o = {}) {
   else S(c, circ(0, -130, 110), SK);
   const fy = HJ ? 12 : 0;
   S(c, oval(-62, -92 + fy * 0.3, 20, 11), 'rgba(226,96,90,.45)', 0); S(c, oval(62, -92 + fy * 0.3, 20, 11), 'rgba(226,96,90,.45)', 0);
-  eye(c, -38, -120 + fy * 0.4, 12, 15); eye(c, 38, -120 + fy * 0.4, 12, 15);
-  brow(c, -38, -150 + fy * 0.6, 16, o.worried ? 8 : 2); brow(c, 38, -150 + fy * 0.6, 16, o.worried ? -8 : -2);
+  const eo = { look: o.look, blink: o.blink, happy: o.happy, shock: o.shock };
+  eye(c, -38, -120 + fy * 0.4, 12, 15, eo); eye(c, 38, -120 + fy * 0.4, 12, 15, eo);
+  const by = o.shock ? -14 : 0;
+  brow(c, -38, -150 + fy * 0.6 + by, 16, o.worried ? 8 : o.shock ? 4 : 2); brow(c, 38, -150 + fy * 0.6 + by, 16, o.worried ? -8 : o.shock ? -4 : -2);
   S(c, oval(0, -98, 10, 7), '#a8613c', 0);           // a small round nose (a little red from the cold)
   mouth(c, 0, -72, o.mouth || 'smile');
   if (HJ) { c.restore(); return; }
@@ -87,8 +111,9 @@ export function sonnyA(c, x, y, s, o = {}) {
   // head
   S(c, circ(0, -130, 110), SK);
   S(c, oval(-64, -94, 18, 10), 'rgba(196,84,60,.4)', 0); S(c, oval(64, -94, 18, 10), 'rgba(196,84,60,.4)', 0); S(c, oval(0, -98, 11, 8), '#8c522f', 0);
-  eye(c, -40, -120, 12, 16, { lid: 0.42, skin: SK }); eye(c, 40, -120, 12, 16, { lid: 0.42, skin: SK });
-  brow(c, -40, -152, 16, -1); brow(c, 40, -152, 16, 1);
+  const eo = { lid: o.shock || o.happy ? 0 : (o.lid ?? 0.42), skin: SK, look: o.look, blink: o.blink, happy: o.happy, shock: o.shock };
+  eye(c, -40, -120, 12, 16, eo); eye(c, 40, -120, 12, 16, eo);
+  brow(c, -40, -152 - (o.raised || o.shock ? 10 : 0), 16, o.raised ? 7 : -1); brow(c, 40, -152 - (o.raised || o.shock ? 10 : 0), 16, o.raised ? -7 : 1);
   mouth(c, 6, -76, o.mouth || 'smug', 1.1);
   // quiff + sunglasses on top
   S(c, c => { c.moveTo(-106, -160); c.bezierCurveTo(-118, -238, -50, -266, 0, -252); c.bezierCurveTo(52, -292, 138, -252, 106, -160); c.bezierCurveTo(96, -200, 40, -214, 30, -186); c.bezierCurveTo(0, -214, -80, -214, -106, -160); }, '#16110f');

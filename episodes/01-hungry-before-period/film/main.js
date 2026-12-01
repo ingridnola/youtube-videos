@@ -145,14 +145,15 @@ const sensorMat = new THREE.ShaderMaterial({
 });
 const finalMat = new THREE.ShaderMaterial({
   uniforms: { tVis: { value: rtVis.texture }, tCol: { value: colT }, tS: { value: rtS.texture }, tHud: { value: hudT }, tIn: { value: inT },
-    uSplit: { value: -1 }, uLo: { value: 15 }, uHi: { value: 38 }, uMode: { value: 0 }, uIris: { value: new THREE.Vector4() } },
-  vertexShader: QV, fragmentShader: `uniform sampler2D tVis, tCol, tS, tHud, tIn; uniform float uSplit, uLo, uHi, uMode; uniform vec4 uIris; varying vec2 vUv;
+    uSplit: { value: -1 }, uLo: { value: 15 }, uHi: { value: 38 }, uMode: { value: 0 }, uWhip: { value: 0 }, uIris: { value: new THREE.Vector4() } },
+  vertexShader: QV, fragmentShader: `uniform sampler2D tVis, tCol, tS, tHud, tIn; uniform float uSplit, uLo, uHi, uMode, uWhip; uniform vec4 uIris; varying vec2 vUv;
   vec3 iron(float x){
     vec3 c0=vec3(0.,0.,.03), c1=vec3(.08,.03,.34), c2=vec3(.33,.04,.58), c3=vec3(.62,.08,.58), c4=vec3(.86,.22,.33), c5=vec3(.98,.47,.08), c6=vec3(1.,.76,.14), c7=vec3(1.,.99,.87);
     x = clamp(x,0.,1.)*7.0; if(x<1.) return mix(c0,c1,x); if(x<2.) return mix(c1,c2,x-1.); if(x<3.) return mix(c2,c3,x-2.); if(x<4.) return mix(c3,c4,x-3.); if(x<5.) return mix(c4,c5,x-4.); if(x<6.) return mix(c5,c6,x-5.); return mix(c6,c7,x-6.); }
+  vec3 visAt(vec2 uv){ vec3 v = uMode > 1.5 ? vec3(0.) : pow(max(texture2D(tVis, uv).rgb, 0.0), vec3(1.0/2.2)); vec4 ch = texture2D(tCol, uv); return mix(v, ch.rgb, ch.a); }
   void main(){
-    vec3 vis = uMode > 1.5 ? vec3(0.) : pow(max(texture2D(tVis, vUv).rgb, 0.0), vec3(1.0/2.2));
-    vec4 ch = texture2D(tCol, vUv); vis = mix(vis, ch.rgb, ch.a);
+    vec3 vis = visAt(vUv);
+    if(uWhip > 0.01){ vec3 acc = vec3(0.); for(int i=-6;i<=6;i++){ acc += visAt(vUv + vec2(float(i)*0.012*uWhip, 0.)); } vis = acc/13.0; }
     vec2 px = vec2(1.0/${SW}.0, 1.0/${SH}.0);
     float T = texture2D(tS, vUv).r;
     float bl = 0.25*(texture2D(tS, vUv+vec2(px.x,0.)).r + texture2D(tS, vUv-vec2(px.x,0.)).r + texture2D(tS, vUv+vec2(0.,px.y)).r + texture2D(tS, vUv-vec2(0.,px.y)).r);
@@ -175,12 +176,27 @@ const speaking = (id, t) => t >= TL.v[id] && t < TL.v[id] + (DUR[id] || 1);
 const ease = k => k * k * (3 - 2 * k), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, seg = (t, a, d) => clamp((t - a) / d, 0, 1);
 
 // office framing: [t, centre x, centre y, zoom] in base pixels; equal times are hard cuts
-const VK = [[0, 540, 960, 1.0], [4.399, 560, 930, 1.06], [4.4, 560, 900, 1.22], [7.399, 575, 890, 1.28], [7.4, 250, 880, 1.5], [11.199, 262, 886, 1.56],
-  [11.2, 300, 900, 1.45], [17.2, 300, 900, 1.45], [40.4, 560, 900, 1.22], [43.9, 560, 905, 1.26], [45.5, 540, 960, 1.0]];
-function viewAt(t) {
-  for (let i = 1; i < VK.length; i++) if (t <= VK[i][0]) { const a = VK[i - 1], b = VK[i], k = ease(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)); return { cx: lerp(a[1], b[1], k), cy: lerp(a[2], b[2], k), z: lerp(a[3], b[3], k) }; }
-  const l = VK[VK.length - 1]; return { cx: l[1], cy: l[2], z: l[3] };
-}
+const VK = [
+  [0, 540, 1000, 1.0], [1.999, 540, 1012, 1.12],            // wide: Winnie eating, push in
+  [2.0, 250, 1430, 2.3], [4.399, 330, 1430, 2.42],           // insert: the empty lunch box, the wrapper, the chips (pan)
+  [4.4, 765, 1005, 1.9], [6.099, 765, 995, 2.02],            // Sonny, one eyebrow up
+  [6.1, 285, 1005, 1.9], [7.399, 285, 995, 2.05],            // Winnie, mouth full
+  [7.4, 20, 590, 2.6], [8.999, 20, 590, 3.0],                // insert: the calendar, punch in on the circled date
+  [9.0, 285, 1030, 1.6], [11.199, 285, 1005, 1.85],          // Winnie, worried, slow push
+  [11.2, 300, 950, 1.45], [17.2, 300, 940, 1.55],            // the scan line comes down
+  [40.4, 560, 1000, 1.22], [41.299, 560, 1000, 1.22],        // the lens closes back onto her head
+  [41.3, 285, 1010, 1.85], [42.999, 285, 998, 2.0],          // Winnie: "So I'm not greedy."
+  [43.0, 660, 1420, 1.9], [43.999, 610, 1420, 2.05],         // insert: Sonny's chips slide over
+  [44.0, 540, 1000, 1.12], [45.5, 540, 1000, 1.0]];          // wide again: the loop
+const CUTS = [2.0, 4.4, 6.1, 7.4, 9.0, 41.3, 43.0, 44.0, 20.6, 22.8, 24.0, 25.3, 28.1, 30.6, 33.0, 35.5, 37.9];
+// the control room camera: [t, centre x, centre y, zoom]
+const RK = [[18.3, 540, 960, 1.0], [20.599, 540, 910, 1.08], [20.6, 810, 1010, 2.1], [22.799, 810, 995, 2.3], [22.8, 270, 1010, 2.1], [23.999, 270, 1000, 2.25],
+  [24.0, 540, 700, 1.8], [25.299, 560, 680, 2.05], [25.3, 540, 960, 1.0], [28.099, 520, 960, 1.06], [28.1, 560, 310, 1.45], [30.599, 560, 310, 1.55],
+  [30.6, 700, 900, 1.5], [32.999, 700, 880, 1.62], [33.0, 600, 330, 1.4], [35.499, 600, 330, 1.48], [35.5, 540, 960, 1.0], [37.899, 540, 940, 1.07],
+  [37.9, 560, 1120, 2.2], [40.4, 560, 1100, 2.4]];
+const keyAt = (K, t) => { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i], k = ease(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)); return { cx: lerp(a[1], b[1], k), cy: lerp(a[2], b[2], k), z: lerp(a[3], b[3], k) }; } const l = K[K.length - 1]; return { cx: l[1], cy: l[2], z: l[3] }; };
+const whipAt = t => CUTS.reduce((m, c) => Math.max(m, 1 - Math.abs(t - c) / 0.1), 0);
+function viewAt(t) { return keyAt(VK, t); }
 const toScr = (v, x, y) => [W / 2 + (x - v.cx) * v.z, H / 2 + (y - v.cy) * v.z];
 function setView(v) { camera.setViewOffset(W * v.z, H * v.z, v.cx * v.z - W / 2, v.cy * v.z - H / 2, W, H); camera.updateProjectionMatrix(); }
 
@@ -215,11 +231,13 @@ function cast(ctx, mode, v, t, dT = 0) {
   const sTalk = speaking('s1', t) || speaking('s2', t);
   const [wx, wy] = toScr(v, WIN[0], WIN[1]); const [sx, sy] = toScr(v, SON[0], SON[1]);
   const breathe = 1 + 0.012 * Math.sin(Math.floor(t * 12) / 12 * 2.4);
+  const blinkW = (t % 2.9) < 0.12, blinkS = ((t + 1.3) % 3.4) < 0.12;
+  const happyW = t > TL.v.w2 + DUR.w2 - 0.2 || (t > 43.5);
   drawWinnie(ctx, mode, wx, wy, WIN[2] * v.z * breathe, t, { bite: chew && (t % 1.6) < 0.35, dT,
-    mouth: wTalk ? (tw ? 'open' : 'smile') : chew ? (tw ? 'chew' : 'neutral') : (t > TL.v.w2 + 1.2 ? 'smile' : 'neutral'),
-    look: (t > 4.4 && t < 7.4) || t > 43 ? 0.8 : 0, worried: t > 7.4 && t < 11.2 });
+    mouth: wTalk ? (tw ? 'open' : 'smile') : chew ? (tw ? 'chew' : 'neutral') : (happyW ? 'smile' : 'neutral'),
+    look: (t > 4.4 && t < 7.4) || t > 43 ? 0.8 : 0, worried: t > 9.0 && t < 11.2, shock: t > 6.1 && t < 6.6, happy: happyW && !wTalk, blink: blinkW && !happyW });
   drawSonny(ctx, mode, sx, sy, SON[2] * v.z * breathe, t, { mouth: sTalk ? (tw ? 'open' : 'smug') : (t > 4.4 && t < 7.4 ? 'neutral' : 'smug'),
-    look: -0.8, lid: 0.42, raised: speaking('s1', t), fan: 0.25 * Math.sin(Math.floor(t * 12) / 12 * 2 * Math.PI * 2.2), dT });
+    look: -0.8, lid: 0.42, raised: speaking('s1', t), shock: t > 6.4 && t < 7.0, happy: t > 44.2, blink: blinkS, fan: 0.25 * Math.sin(Math.floor(t * 12) / 12 * 2 * Math.PI * 2.2), dT });
   desk(ctx, mode, v, t);
   return { winHead: toScr(v, WIN[0], WIN[1] - 130 * WIN[2]) };
 }
@@ -249,8 +267,9 @@ function needleAt(t) {
   return clamp(v, 0, 1);
 }
 function controlRoom(ctx, t) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#f6b3c2'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e98aa0'; ctx.fillRect(0, 1270, W, H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#e98aa0'; ctx.fillRect(0, 0, W, H);
+  const cam = keyAt(RK, t); ctx.setTransform(cam.z, 0, 0, cam.z, W / 2 - cam.cx * cam.z, H / 2 - cam.cy * cam.z);
+  ctx.fillStyle = '#f6b3c2'; ctx.fillRect(-400, -400, W + 800, 1670); ctx.fillStyle = '#e98aa0'; ctx.fillRect(-400, 1270, W + 800, H);
   const p = new Pen(ctx, 'col', 0, 0, 1, 61);
   for (let i = 0; i < 7; i++) { const y = 150 + i * 190; p.line(bez([-20, y], [200, y - 80], [300, y + 90], [540, y], [760, y - 90], [880, y + 80], [1100, y]), 26, '#f9cfda'); }
   p.line([[0, 1270], [W, 1270]], 7);
@@ -280,7 +299,8 @@ function controlRoom(ctx, t) {
   if (pull > 0.1) rope(px - 90, BY - 40, 1);
   blob(ctx, ex + lean * 60, BY, 0.9, t, '#4cc3b5', '#35a497', 'E', { hands: holding ? [[90, -40], [130, -10]] : [[-130, -60], [150, 30]], walk: off > 0.05 && off < 1, look: off > 0.05 ? [-1, 0] : [0.7, -0.6], mouth: holding ? 'o' : null, brow: holding ? 0.6 : -0.2, seed: 7 });
   if (off > 0.05 && off < 1) { const sp = new Pen(ctx, 'col', ex - 150, BY - 190, 1, 71); sp.shape([[-96, -56], [96, -56], [96, 36], [-96, 36]], { fill: '#fff8e6', line: 6 }); ctx.save(); ctx.font = '800 36px "Baloo"'; ctx.fillStyle = LINE; ctx.textAlign = 'center'; ctx.fillText('OFF DUTY', ex - 150, BY - 205); ctx.font = '600 22px "Plex"'; ctx.fillText('back after period', ex - 150, BY - 170); ctx.restore(); }
-  blob(ctx, px, BY, 0.9, t, '#ff9f43', '#ea8530', 'P', { hands: pull > 0.1 ? [[-90, -40], [-130, -10]] : [[-150, 40], [140, -20]], look: pull > 0.1 ? [-0.8, -0.8] : [-0.5, 0], mouth: 'smug', lid: 0.35, brow: -0.3, seed: 9 });
+  const hop = t > TL.sugar + 1 ? Math.abs(Math.sin(t * 7)) * 30 : (t > 30.6 && t < 33 ? Math.abs(Math.sin(t * 5)) * 16 : 0);
+  blob(ctx, px, BY - hop, 0.9, t, '#ff9f43', '#ea8530', 'P', { hands: pull > 0.1 ? [[-90, -40], [-130, -10]] : (hop ? [[-150, -80], [150, -80]] : [[-150, 40], [140, -20]]), look: pull > 0.1 ? [-0.8, -0.8] : (t > 25.3 && t < 28 ? [-1, 0] : [-0.5, 0]), mouth: hop || (t > 24.1 && t < 25.3) ? 'o' : 'smug', lid: hop ? 0 : 0.35, brow: hop ? 0.4 : -0.3, seed: 9 });
   // sugar rain + mood meter
   if (t > TL.sugar) {
     for (let i = 0; i < 26; i++) {
@@ -362,7 +382,7 @@ function office(t, v, thermal) {
 function renderFrame(t) {
   const f = Math.round(t * FPS); setBoil(Math.floor(f * 12 / FPS) % 3); sensorMat.uniforms.uFrame.value = f % 97;
   hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, W, H);
-  const U = finalMat.uniforms; U.uIris.value.set(0, 0, 0, 0); U.uSplit.value = -1; U.uMode.value = 0;
+  const U = finalMat.uniforms; U.uIris.value.set(0, 0, 0, 0); U.uSplit.value = -1; U.uMode.value = 0; U.uWhip.value = whipAt(t);
   cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
   if (t < TL.scan[0]) office(t, viewAt(t), false);
   else if (t < TL.cmp) {                                                   // the scan line comes down over Winnie
@@ -417,6 +437,9 @@ window.render = t => renderFrame(t);
   EV.push({ t: TL.dive[0], type: 'lens' }, { t: 18.9, type: 'dial', d: 1.6 }, { t: TL.estrogenOff + 0.2, type: 'jump' }, { t: TL.estrogenOff + 0.3, type: 'steps', d: 2.3 });
   EV.push({ t: TL.counter + 0.2, type: 'count', d: 2.2 }, { t: TL.counter + 3.2, type: 'pop' }, { t: TL.sugar, type: 'sugar', d: 4.4 }, { t: TL.out[0], type: 'lens' }, { t: TL.slide, type: 'slide' });
   for (const c of CHUNKS) EV.push({ t: c.t0, type: 'sub', t1: c.t1, en: c.en, id: c.id });
+  for (const c of CUTS) EV.push({ t: c - 0.08, type: 'whip' });
+  EV.push({ t: 4.5, type: 'brow' }, { t: 6.15, type: 'gulp' }, { t: 7.45, type: 'ding' }, { t: TL.cmp + 1.6, type: 'ding' }, { t: 18.9, type: 'creak', d: 4.9 }, { t: 22.9, type: 'strain' },
+    { t: 24.2, type: 'boing' }, { t: 30.6, type: 'pop' }, { t: 30.9, type: 'pop' }, { t: 33.1, type: 'crinkle' }, { t: 37.95, type: 'ding' }, { t: 41.35, type: 'pop' }, { t: 44.0, type: 'boing' });
   window.EV = EV.sort((a, b) => a.t - b.t);
   renderFrame(0);
   window.READY = true;

@@ -1,0 +1,6 @@
+out/
+fonts/src/
+node_modules/
+.venv/
+*.mp4
+*.wav

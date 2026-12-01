@@ -1,0 +1,128 @@
+<title>Channel Research Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a research brief — verdict first, then evidence blocks; thermal-camera accents (iron palette) as the only colour. */
+:root{ --bg:#f5f4f7; --surface:#ffffff; --ink:#1d1424; --muted:#5f5868; --rule:#e1dde7; --hot:#e8601a; --warm:#f5a623; --cold:#4d2a94; --ok:#1f8a5b;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141018; --surface:#1d1823; --ink:#efe9f5; --muted:#ab a3b6; --muted:#aaa2b5; --rule:#332b3b; --cold:#a98ae6; color-scheme:dark; } }
+:root[data-theme="dark"]{ --bg:#141018; --surface:#1d1823; --ink:#efe9f5; --muted:#aaa2b5; --rule:#332b3b; --cold:#a98ae6; color-scheme:dark; }
+body{ background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.6; }
+.wrap{ max-width:900px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:40px 80px; display:grid; gap:40px; }
+h1,h2,h3{ font-family:var(--display); font-weight:800; line-height:1.15; margin:0; text-wrap:balance; }
+h1{ font-size:clamp(2rem,5vw,3rem); } h2{ font-size:1.6rem; margin-bottom:12px; } h3{ font-size:1.15rem; font-weight:600; }
+p{ margin:0; max-width:68ch; } section>*+*{ margin-top:12px; }
+.kicker{ font-family:var(--mono); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.verdict{ background:var(--surface); border:1px solid var(--rule); border-left:6px solid var(--hot); border-radius:8px; padding:20px 22px; display:grid; gap:10px; }
+ul,ol{ margin:0; padding-left:22px; display:grid; gap:8px; max-width:70ch; }
+.tw{ overflow-x:auto; } table{ border-collapse:collapse; width:100%; min-width:560px; }
+th,td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
+th{ font-family:var(--mono); font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+td.n{ font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill{ display:inline-block; font-family:var(--mono); font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid currentColor; }
+.hi{ color:var(--hot); } .mid{ color:var(--warm); } .lo{ color:var(--cold); } .ok{ color:var(--ok); }
+.src{ font-size:.85rem; color:var(--muted); } .src a, a{ color:var(--cold); }
+.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.card{ background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:16px; display:grid; gap:6px; align-content:start; min-width:0; }
+.ask{ border:2px dashed var(--ink); border-radius:8px; padding:20px; display:grid; gap:10px; }
+</style>
+<div class="wrap">
+<header style="display:grid;gap:12px">
+  <p class="kicker">Research brief · faceless educational Shorts · 1 Dec 2026</p>
+  <h1>Does this channel pay, and how?</h1>
+  <p>What I found about money, audience and competition before we build more. Numbers from blogs and trackers are rough; I mark what comes from YouTube itself.</p>
+</header>
+
+<section class="verdict">
+  <p class="kicker">The verdict</p>
+  <h2 style="margin:0">Shorts alone won't pay. Shorts + long-form + one off-YouTube income will.</h2>
+  <ul>
+    <li><b>From 1 Feb 2027 (two months away), Shorts ad money needs 10 million Shorts views every 90 days.</b> Below that, a monetized channel earns nothing from the Shorts pool that month. A new channel will sit below that line for a while.</li>
+    <li><b>Even above it, Shorts pay little:</b> roughly $0.03–$0.20 per 1,000 views. 10M views ≈ a few hundred to ~$2,000 per quarter.</li>
+    <li><b>Long-form pays 10–100× more per view</b> and builds the watch hours that unlock the Partner Program.</li>
+    <li>So: <b>Shorts are the trailer, long-form is the shop, and a sponsor/affiliate/product is the cash register.</b></li>
+  </ul>
+</section>
+
+<section>
+  <h2>1. How YouTube pays (the rules)</h2>
+  <div class="tw"><table>
+    <tr><th>Rule</th><th>Detail</th><th>Source</th></tr>
+    <tr><td>Shorts revenue share</td><td>Ad money from the Shorts feed goes into a creator pool; monetized creators keep <b>45%</b> of their allocated share. Music use shrinks the pool, not your cut.</td><td><span class="pill ok">YouTube</span></td></tr>
+    <tr><td>From 1 Feb 2027</td><td>Shorts revenue sharing only for channels with <b>10M qualified Shorts views in the last 90 days</b>. Resumes automatically once you're back above it. Long-form earnings continue.</td><td><span class="pill ok">YouTube</span> + news</td></tr>
+    <tr><td>New applicants (reported)</td><td>Entry bar reported to double to <b>8,000 watch hours / 365 days</b> or <b>20M Shorts views / 90 days</b>. Sources disagree on details; check YouTube Studio when you apply.</td><td><span class="pill mid">news, unconfirmed</span></td></tr>
+    <tr><td>AI disclosure</td><td>Animation doesn't need an AI label. A realistic synthetic voice (e.g. a voice clone) should be disclosed; YouTube says disclosure doesn't affect monetization.</td><td><span class="pill ok">YouTube</span></td></tr>
+  </table></div>
+  <p class="src">Sources: <a href="https://support.google.com/youtube/answer/12504220" target="_blank" rel="noopener">YouTube Shorts monetization policies</a> · <a href="https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/" target="_blank" rel="noopener">YouTube blog: YPP updates 2027</a> · <a href="https://www.searchenginejournal.com/youtube-updates-partner-program-terms-shorts-payout-rules/585331/" target="_blank" rel="noopener">Search Engine Journal</a> · <a href="https://vidiq.com/blog/post/youtube-partner-program-changes-2027/" target="_blank" rel="noopener">vidIQ</a> · <a href="https://outlierkit.com/resources/youtube-partner-program-changes-2027/" target="_blank" rel="noopener">OutlierKit</a> · <a href="https://support.google.com/youtube/answer/14328491" target="_blank" rel="noopener">YouTube: altered or synthetic content</a></p>
+</section>
+
+<section>
+  <h2>2. What the niche earns (rough)</h2>
+  <div class="tw"><table>
+    <tr><th>Format</th><th>Per 1,000 views</th><th>Note</th></tr>
+    <tr><td>Shorts, any niche</td><td class="n">$0.03–$0.10</td><td>vidIQ 2026 estimate; Q4 highest, January lowest</td></tr>
+    <tr><td>Shorts, health</td><td class="n">$0.04–$0.20</td><td>one unverified guide</td></tr>
+    <tr><td>Long-form, health</td><td class="n">$5–$30 CPM</td><td>three blogs disagree ($5–12, $7–20, $12–30)</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Health is a "Your Money or Your Life" topic:</b> stricter review, and "limited ads" (yellow icon) kills the higher rates. Frame as curiosity and facts, cite sources, no treatment advice, nothing sexualised in thumbnails.</li>
+    <li><b>Big health advertisers buy sponsorships directly</b> (supplements, apps, fitness brands) more than they buy Shorts ads. Sponsorship is where health channels earn.</li>
+  </ul>
+  <p class="src">Sources: <a href="https://vidiq.com/pt/blog/post/youtube-shorts-monetization" target="_blank" rel="noopener">vidIQ Shorts monetization</a> · <a href="https://www.vidiq.com/blog/post/most-profitable-youtube-niches" target="_blank" rel="noopener">vidIQ niches</a> · <a href="https://fluxnote.io/guides/youtube-shorts-rpm-health-niche" target="_blank" rel="noopener">Fluxnote health RPM</a> · <a href="https://influencermarketinghub.com/youtube-shorts-rpm/" target="_blank" rel="noopener">Influencer Marketing Hub</a> · <a href="https://www.shopify.com/blog/youtube-cpm" target="_blank" rel="noopener">Shopify</a></p>
+</section>
+
+<section>
+  <h2>3. Ways to get paid</h2>
+  <div class="grid">
+    <div class="card"><span class="pill hi" style="justify-self:start">best fit</span><h3>Long-form deep dives</h3><p>3–8 min versions of the best Shorts, same cast and style. Higher ad rates, builds watch hours, and Shorts send viewers there.</p></div>
+    <div class="card"><span class="pill hi" style="justify-self:start">best fit</span><h3>Brand sponsorships</h3><p>Women's wellness, femtech, cycle-tracking apps, comfort products. Blogs quote $200–$2,000 per sponsored Short once a channel has reach (unverified).</p></div>
+    <div class="card"><span class="pill mid" style="justify-self:start">easy start</span><h3>Affiliate links</h3><p>Matched to each episode (this one: heated gloves, thermal socks, a desk heater). Earns from purchase intent, not view count.</p></div>
+    <div class="card"><span class="pill mid" style="justify-self:start">later</span><h3>Own product</h3><p>A "Body Basics" guide or a free newsletter that turns viewers into an audience you own.</p></div>
+    <div class="card"><span class="pill lo" style="justify-self:start">bonus only</span><h3>Shorts ad pool</h3><p>Only after 10M Shorts views per 90 days. Treat it as a bonus, not the plan.</p></div>
+  </div>
+  <p class="src">Sources: <a href="https://fluxnote.io/guides/faceless-shorts-monetization-guide-2026" target="_blank" rel="noopener">Fluxnote</a> · <a href="https://virvid.ai/blog/how-to-monetize-faceless-youtube-channel-2026-7-revenue-streams" target="_blank" rel="noopener">Virvid</a> · <a href="https://block.fiverr.com/resources/guides/video-animation/youtube-shorts-monetization" target="_blank" rel="noopener">Fiverr guide</a>. No verified case study with audited income turned up.</p>
+</section>
+
+<section>
+  <h2>4. Audience and niche</h2>
+  <ul>
+    <li><b>Women's body education is underserved for short, animated, curious formats.</b> Existing players are mostly doctors talking to camera (e.g. Dr. Deepthi, long-form) or a studio series (Seeker's "Body Language"). I found no animated, story-led Shorts channel owning this space. That's a gap, not proof of demand: I couldn't access search-volume data.</li>
+    <li><b>Seeker reports women's viewership of its health content up 13% year on year</b> (their own figure).</li>
+    <li><b>"Facts and curiosities" framing</b> (why, how come) avoids much of the scrutiny that medical-advice channels get.</li>
+    <li><b>Who pays to reach this audience:</b> women 18–40, high purchase intent for wellness, apps and comfort products. That's what sponsors buy.</li>
+  </ul>
+  <p class="src">Sources: <a href="https://shortyawards.com/14th/body-language" target="_blank" rel="noopener">Shorty Awards: Body Language</a> · <a href="https://playboard.co/en/search?q=Puberty" target="_blank" rel="noopener">Playboard</a> · <a href="https://fluxnote.io/guides/faceless-medical-facts-youtube-channel-guide" target="_blank" rel="noopener">Fluxnote medical facts</a> · <a href="https://www.modash.io/find-influencers/youtube/health/female" target="_blank" rel="noopener">Modash</a></p>
+</section>
+
+<section>
+  <h2>5. Competition (from the references you sent)</h2>
+  <div class="tw"><table>
+    <tr><th>Channel</th><th>Size</th><th>What works</th></tr>
+    <tr><td>Ricks Clips</td><td class="n">223K subs</td><td>Story-led "Why…" Shorts, 2D toon cast in lit 3D sets, own voice. Hits of 10–35M views. His old meme clips got under 1M.</td></tr>
+    <tr><td>konon</td><td class="n">112K subs</td><td>Indonesian. "Weird rule → why? → logical twist", relatable kampung/kos settings, 3D chibi cast. Hits up to 6M.</td></tr>
+    <tr><td>Tutorials teaching this exact format</td><td class="n">~960K views in 3 wks</td><td>Saiful Hidayat (222K), Grow With Kaz (620K), Ridwan Tamami (120K, the same 99-style library we use). <b>The stickman/AI-animation format will get crowded fast.</b></td></tr>
+  </table></div>
+  <p><b>What can't be copied with one command:</b> the thermal camera, the women's-body niche with sources, a recurring cast (Winnie, Sonny, Red), and your own voice.</p>
+</section>
+
+<section>
+  <h2>6. Recommended plan</h2>
+  <ol>
+    <li><b>Language: English</b> for reach and sponsor value. (Indonesian Shorts clearly get views, see konon, but I have no reliable CPM comparison.)</li>
+    <li><b>Cadence:</b> 2–3 Shorts a week + 1 long-form deep dive every 2 weeks, same cast and world.</li>
+    <li><b>Every Short points to its long-form</b> (related video link), and every video has one relevant affiliate link + sources in the description.</li>
+    <li><b>Topic filter</b> (the scriptwriting system will enforce it): women ask it, school skipped it, a real source exists, it's ad-safe, and it can carry a sponsor or affiliate.</li>
+    <li><b>Voice:</b> TTS for now. Your recording or a voice clone later (with YouTube's disclosure ticked).</li>
+  </ol>
+</section>
+
+<section class="ask">
+  <h2>Gaps I couldn't close</h2>
+  <ul>
+    <li><b>Search demand:</b> no access to Google Trends or YouTube search volume from here. You can check YouTube Studio's Research tab (Inspiration) once the channel exists.</li>
+    <li><b>Real income data:</b> no audited case study; the $17,013 thumbnail in the tutorial is unverified.</li>
+    <li><b>English vs Indonesian CPM:</b> no reliable numbers found.</li>
+  </ul>
+</section>
+</div>

@@ -40,38 +40,38 @@ export function handOpen(x, y, ang, r, col, colS) {
 export function winnie(P) {
   const f = P.face ?? 1;
   push(); translate(P.x + (P.shiver ? (Math.floor((P.t || 0) * 12) % 2 ? 4 : -4) : 0), P.y + (P.bob || 0)); scale((P.s ?? 1) * f, P.s ?? 1);
-  // legs + sneakers
+  // proportions: about 4.3 heads tall; legs ≈ 1.7 heads; shoulders wider than the waist
   for (const sx of [-1, 1]) {
-    const hip = [sx * 30, -170], ank = [sx * 32, -30];
-    shape(noodle(hip, ank, sx * -4, 46, 38), { fill: PAL.jeans, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 6 : -200, -200, sx > 0 ? 200 : 0, 200), PAL.jeansS, { boil: .3 }) });
-    shape(spline([[ank[0] - 30, 0], [ank[0] - 28, -26], [ank[0] + 4, -32], [ank[0] + 44, -16], [ank[0] + 42, 0]]), { fill: PAL.shoe, lw: 7, shade: () => fillOnly(rect(ank[0] - 50, -8, 120, 20), PAL.sole, { boil: .3 }) });
+    const hip = [sx * 44, -384], ank = [sx * 42, -34];
+    shape(noodle(hip, ank, sx * -8, 70, 50), { fill: PAL.jeans, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 10 : -200, -460, sx > 0 ? 200 : 0, 460), PAL.jeansS, { boil: .3 }) });
+    shape(spline([[ank[0] - 32, 0], [ank[0] - 30, -28], [ank[0] + 4, -36], [ank[0] + 48, -18], [ank[0] + 46, 0]]), { fill: PAL.shoe, lw: 7, shade: () => fillOnly(rect(ank[0] - 50, -8, 120, 20), PAL.sole, { boil: .3 }) });
   }
-  push(); rotate(P.lean ?? 0);
-  // back arm
-  const shB = [-80, -368], shF = [78, -366];
-  const holding = P.hold === 'sandwich' || P.hold === 'mug';
-  const armB = P.armL || (holding ? { h: [8, 104], bend: -12 } : { h: [-10, 170], bend: -10 }), armF = P.armR || (holding ? { h: [-8, 104], bend: 12 } : { h: [8, 170], bend: 10 });
-  const arm = (sh, a) => { const hp = [sh[0] + a.h[0], sh[1] + a.h[1]]; shape(noodle(sh, hp, a.bend ?? 0, 54, 44), { fill: PAL.sweater, lw: 7 }); shape(ell(hp[0], hp[1], 25, 21, 20), { fill: PAL.sweaterS, lw: 6 }); return hp; };
-  const hB = arm(shB, armB);
-  // sweater: oversized, ribbed hem and cuffs
-  const body = spline([[-34, -404], [-96, -380], [-122, -290], [-128, -176], [0, -160], [128, -172], [120, -290], [96, -380], [34, -404]]);
-  shape(body, { fill: PAL.sweater, lw: 7, shade: () => { fillOnly(spline([[40, -420], [110, -390], [140, -290], [140, -150], [70, -150], [96, -290]]), PAL.sweaterS, { boil: .4 }); fillOnly(rect(-200, -196, 400, 40), PAL.sweaterS, { boil: .3 }); } });
-  for (let k = -110; k <= 110; k += 20) stroke([[k, -192], [k, -166]], 3.5);
-  // scarf round the neck + a hanging tail with stripes
-  shape(spline([[-70, -420], [0, -432], [72, -418], [78, -386], [0, -372], [-74, -386]]), { fill: PAL.scarf, lw: 7, shade: () => fillOnly(rect(20, -440, 80, 80), PAL.scarfS, { boil: .3 }) });
-  shape(rr(26, -392, 38, 116, 14), { fill: PAL.scarf, lw: 6, shade: () => { for (const yy of [-350, -318]) fillOnly(rect(20, yy, 60, 10), PAL.stripe, { boil: .2 }); } });
-  for (const xx of [32, 45, 58]) stroke([[xx, -276], [xx + 1, -258]], 4);
-  // the prop in her hands: palms behind it, fingers over the top, thumbs in front
-  const hF = arm(shF, armF), r = 20;
+  push(); translate(0, 46); rotate(P.lean ?? 0);
+  const holding = P.hold === 'sandwich' || P.hold === 'mug', py = -548 + (P.bite ? -34 : 0);
+  const shB = [-98, -650], shF = [96, -648];
+  const elB = P.elL || (holding ? [-120, -530] : [-118, -520]), elF = P.elR || (holding ? [118, -530] : [118, -520]);
+  const hdB = P.handL || (holding ? [-72, py + 4] : [-114, -404]), hdF = P.handR || (holding ? [68, py + 4] : [114, -404]);
+  const arm = (sh, el, hd) => { shape(noodle(sh, el, 0, 58, 52), { fill: PAL.sweater, lw: 7 }); shape(noodle(el, hd, 0, 52, 46), { fill: PAL.sweater, lw: 7 }); shape(ell(hd[0], hd[1], 26, 22, 20), { fill: PAL.sweaterS, lw: 6 }); };
+  arm(shB, elB, hdB);
+  // neck + oversized sweater
+  shape(noodle([8, -688], [12, -722], 0, 46, 46), { fill: PAL.skinW, lw: 6 });
+  const body = spline([[-40, -694], [-104, -670], [-120, -600], [-108, -500], [-124, -400], [0, -388], [124, -400], [108, -500], [120, -600], [104, -670], [40, -694]]);
+  shape(body, { fill: PAL.sweater, lw: 7, shade: () => { fillOnly(spline([[50, -710], [114, -680], [140, -600], [130, -500], [140, -380], [70, -380], [92, -520]]), PAL.sweaterS, { boil: .4 }); fillOnly(rect(-200, -432, 400, 44), PAL.sweaterS, { boil: .3 }); } });
+  for (let k = -110; k <= 110; k += 20) stroke([[k, -428], [k, -400]], 3.5);
+  // scarf + tail
+  shape(spline([[-76, -714], [0, -726], [78, -712], [82, -676], [0, -662], [-80, -676]]), { fill: PAL.scarf, lw: 7, shade: () => fillOnly(rect(24, -740, 80, 90), PAL.scarfS, { boil: .3 }) });
+  shape(rr(28, -684, 40, 132, 14), { fill: PAL.scarf, lw: 6, shade: () => { for (const yy of [-640, -606]) fillOnly(rect(20, yy, 60, 11), PAL.stripe, { boil: .2 }); } });
+  for (const xx of [34, 48, 62]) stroke([[xx, -552], [xx + 1, -532]], 4);
+  // front arm, then the prop: palms behind it, fingers over the top, thumbs in front
+  arm(shF, elF, hdF);
+  const r = 21;
   if (holding) {
-    const by = P.bite ? -26 : 0, py = -262 + by;
-    palm(hB[0] + 2, py + 4, r, PAL.skinW, PAL.skinWs); palm(hF[0] - 2, py + 4, r, PAL.skinW, PAL.skinWs);
+    palm(hdB[0] + 4, py + 6, r, PAL.skinW, PAL.skinWs); palm(hdF[0] - 4, py + 6, r, PAL.skinW, PAL.skinWs);
     if (P.hold === 'mug') mugW(-2, py); else sandwich(-2, py, P.bitten);
-    fingersOver(hB[0] + 8, py - 2, 1, r, PAL.skinW); fingersOver(hF[0] - 8, py - 2, -1, r, PAL.skinW);
-    thumbFront(hB[0] + 6, py + 10, 1, r, PAL.skinW); thumbFront(hF[0] - 6, py + 10, -1, r, PAL.skinW);
-  } else { handOpen(hB[0], hB[1] + 14, Math.PI, r, PAL.skinW, PAL.skinWs); handOpen(hF[0], hF[1] + 14, Math.PI, r, PAL.skinW, PAL.skinWs); }
-  // head
-  push(); translate(12, -528); rotate(P.headTilt ?? 0.04);
+    fingersOver(hdB[0] + 10, py - 2, 1, r, PAL.skinW); fingersOver(hdF[0] - 10, py - 2, -1, r, PAL.skinW);
+    thumbFront(hdB[0] + 8, py + 12, 1, r, PAL.skinW); thumbFront(hdF[0] - 8, py + 12, -1, r, PAL.skinW);
+  } else { handOpen(hdB[0], hdB[1] + 16, Math.PI, r, PAL.skinW, PAL.skinWs); handOpen(hdF[0], hdF[1] + 16, Math.PI, r, PAL.skinW, PAL.skinWs); }
+  push(); translate(12, -812); rotate(P.headTilt ?? 0.04);
   headW(P);
   pop();
   pop();
@@ -129,35 +129,35 @@ export function sonny(P) {
   push(); translate(P.x, P.y + (P.bob || 0)); scale((P.s ?? 1) * f, P.s ?? 1);
   // legs + sandals
   for (const sx of [-1, 1]) {
-    const hip = [sx * 28, -150], ank = [sx * 30, -26];
-    shape(noodle(hip, ank, sx * 4, 34, 28), { fill: PAL.skinS, lw: 7 });
-    shape(rr(ank[0] - 34, -10, 76, 12, 6), { fill: PAL.sandal, lw: 6 });
-    stroke(quad([ank[0] - 14, -10], [ank[0] + 6, -30], [ank[0] + 24, -10], 8), 6, { line: PAL.sandalS });
+    const hip = [sx * 42, -384], ank = [sx * 44, -30];
+    shape(noodle(hip, ank, sx * 6, 62, 44), { fill: PAL.skinS, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 12 : -200, -460, sx > 0 ? 200 : 0, 460), PAL.skinSs, { boil: .3 }) });
+    shape(rr(ank[0] - 36, -12, 80, 13, 6), { fill: PAL.sandal, lw: 6 });
+    stroke(quad([ank[0] - 14, -12], [ank[0] + 6, -34], [ank[0] + 26, -12], 8), 6, { line: PAL.sandalS });
   }
-  push(); rotate(P.lean ?? -0.03);
-  const shB = [-82, -392], shF = [80, -390];
-  const armB = P.armL || { h: [-22, 150], bend: -14 }, armF = P.armR || { h: [-30, 120], bend: 34 };
-  const arm = (sh, a, sleeve = true) => { const hp = [sh[0] + a.h[0], sh[1] + a.h[1]]; shape(noodle(sh, hp, a.bend ?? 0, 34, 28), { fill: PAL.skinS, lw: 7 }); if (sleeve) shape(noodle(sh, [sh[0] + a.h[0] * .28, sh[1] + a.h[1] * .28], 0, 52, 46), { fill: PAL.tee, lw: 7 }); return hp; };
-  const hB = arm(shB, armB);
-  handOpen(hB[0], hB[1] + 12, Math.PI - 0.15, 19, PAL.skinS, PAL.skinSs);
+  push(); translate(0, 56); rotate(P.lean ?? -0.03);
+  const shB = [-114, -676], shF = [112, -674];
+  const elB = P.elL || [-130, -540], hdB = P.handL || [-122, -428];
+  const holdT = P.hold === 'tea' || P.hold === 'chips';
+  const elF = P.elR || (holdT ? [134, -556] : [130, -540]), hdF = P.handR || (holdT ? [64, -606] : [122, -428]);
+  const arm = (sh, el, hd) => { shape(noodle(sh, el, 0, 40, 36), { fill: PAL.skinS, lw: 7 }); shape(noodle(el, hd, 0, 36, 32), { fill: PAL.skinS, lw: 7 }); shape(noodle(sh, [sh[0] + (el[0] - sh[0]) * .42, sh[1] + (el[1] - sh[1]) * .42], 0, 60, 54), { fill: PAL.tee, lw: 7 }); };
+  arm(shB, elB, hdB);
+  handOpen(hdB[0], hdB[1] + 14, Math.PI - 0.1, 20, PAL.skinS, PAL.skinSs);
   // shorts
-  shape(spline([[-82, -210], [82, -210], [88, -128], [8, -124], [0, -150], [-8, -124], [-88, -128]]), { fill: PAL.shorts, lw: 7, shade: () => fillOnly(rect(30, -220, 80, 120), PAL.shortsS, { boil: .3 }) });
-  // T-shirt with sweat patches
-  const tee = spline([[-30, -420], [-92, -398], [-104, -300], [-98, -196], [0, -188], [98, -196], [104, -300], [92, -398], [30, -420]]);
-  shape(tee, { fill: PAL.tee, lw: 7, shade: () => { fillOnly(spline([[40, -430], [100, -400], [124, -300], [118, -180], [64, -180], [80, -300]]), PAL.teeS, { boil: .4 }); fillOnly(ell(-84, -332, 22, 30, 16), PAL.sweat, { boil: .3 }); fillOnly(ell(4, -300, 34, 22, 18), PAL.sweat, { boil: .3 }); } });
-  stroke(quad([-30, -420], [0, -398], [30, -420], 10), 6);
-  // neck + head
-  shape(noodle([4, -416], [10, -446], 0, 40, 40), { fill: PAL.skinS, lw: 6 });
-  push(); translate(16, -548); rotate(P.headTilt ?? -0.06);
+  shape(spline([[-100, -500], [100, -500], [106, -372], [8, -364], [0, -400], [-8, -364], [-106, -372]]), { fill: PAL.shorts, lw: 7, shade: () => fillOnly(rect(36, -520, 90, 170), PAL.shortsS, { boil: .3 }) });
+  // neck + T-shirt with sweat patches
+  shape(noodle([6, -708], [12, -742], 0, 48, 48), { fill: PAL.skinS, lw: 6 });
+  const tee = spline([[-40, -716], [-112, -694], [-126, -630], [-104, -540], [-110, -466], [0, -456], [110, -466], [104, -540], [126, -630], [112, -694], [40, -716]]);
+  shape(tee, { fill: PAL.tee, lw: 7, shade: () => { fillOnly(spline([[50, -730], [118, -700], [146, -630], [126, -540], [134, -450], [70, -450], [92, -560]]), PAL.teeS, { boil: .4 }); fillOnly(ell(-104, -612, 22, 32, 16), PAL.sweat, { boil: .3 }); fillOnly(ell(0, -580, 38, 24, 18), PAL.sweat, { boil: .3 }); } });
+  stroke(quad([-40, -716], [0, -692], [40, -716], 10), 6);
+  push(); translate(16, -846); rotate(P.headTilt ?? -0.06);
   headS(P);
   pop();
-  // front arm: holds the iced tea (or the chips)
-  const hF = arm(shF, armF);
-  if (P.hold === 'tea') { palm(hF[0] + 26, hF[1] - 6, 19, PAL.skinS, PAL.skinSs); icedTea(hF[0] - 6, hF[1] - 20, P.t || 0); fingersAround(hF[0] - 6, hF[1] - 4, 60, 19, PAL.skinS); }
-  else if (P.hold === 'chips') { palm(hF[0] + 30, hF[1] - 6, 19, PAL.skinS, PAL.skinSs); chips(hF[0] - 4, hF[1] - 20); fingersAround(hF[0] - 4, hF[1], 100, 19, PAL.skinS); }
-  else handOpen(hF[0], hF[1] + 12, Math.PI + 0.15, 19, PAL.skinS, PAL.skinSs);
+  arm(shF, elF, hdF);
+  if (P.hold === 'tea') { palm(hdF[0] + 28, hdF[1] - 6, 20, PAL.skinS, PAL.skinSs); icedTea(hdF[0] - 6, hdF[1] - 22, P.t || 0); fingersAround(hdF[0] - 6, hdF[1] - 4, 60, 20, PAL.skinS); }
+  else if (P.hold === 'chips') { palm(hdF[0] + 32, hdF[1] - 6, 20, PAL.skinS, PAL.skinSs); chips(hdF[0] - 4, hdF[1] - 22); fingersAround(hdF[0] - 4, hdF[1], 100, 20, PAL.skinS); }
+  else handOpen(hdF[0], hdF[1] + 14, Math.PI + 0.1, 20, PAL.skinS, PAL.skinSs);
   pop();
-  if (P.sweat != null) { const u = P.sweat % 1; sweat(-70, -650 + u * 40, 1); sweat(130, -630 + ((u + .5) % 1) * 40, .8); }
+  if (P.sweat != null) { const u = P.sweat % 1; sweat(-80, -960 + u * 40, 1.1); sweat(140, -940 + ((u + .5) % 1) * 40, .9); }
   pop();
 }
 export function headS(P) {

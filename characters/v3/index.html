@@ -11,8 +11,8 @@ window.render = (t) => {
   frame(t);
   g.fillStyle = '#e4f1ee'; g.fillRect(0, 0, 1080, 1920); g.fillStyle = '#f6ead9'; g.fillRect(0, 1110, 1080, 810);
   lab('WINNIE & SONNY · v3', 540, 80, 60); text('Sci-Fi Sitcom Toon grammar · Indonesian faces', 540, 132, { font: '600 30px "Baloo 2"', fill: INK });
-  winnie({ x: 290, y: 1010, s: 1.0, hold: 'sandwich', t, look: [.3, 0], mouth: { o: 0, sm: .45 } });
-  sonny({ x: 790, y: 1010, s: 0.97, hold: 'tea', t, sweat: t, look: [-.6, 0], face: -1 });
+  winnie({ x: 290, y: 1030, s: 0.82, hold: 'sandwich', t, look: [.3, 0], mouth: { o: 0, sm: .45 } });
+  sonny({ x: 790, y: 1030, s: 0.8, hold: 'tea', t, sweat: t, look: [-.6, 0], face: -1 });
   lab('WINNIE', 290, 1060, 36); lab('SONNY', 790, 1060, 36);
   const W = [['NEUTRAL', {}], ['SHOCK', { shock: true, mouth: { o: .9, sm: 0 } }], ['WORRIED', { brow: 1, mouth: { o: 0, sm: -.6 }, look: [0, .3] }], ['HAPPY', { closed: true, mouth: { o: .55, sm: 1 } }]];
   W.forEach(([n, p], i) => { push(); translate(150 + i * 260, 1290); scale(.72); headW({ t, ...p }); pop(); lab(n, 150 + i * 260, 1430, 26); });

@@ -14,6 +14,26 @@ export const PAL = {
   sandal: '#2f6fd6', sandalS: '#244f9c', lens: '#2b2533', frame: '#16100e', tea: '#d9822b', cup: 'rgba(230,246,255,.55)', ice: '#eefaff', straw: '#e8504f',
 };
 
+// ================================================================ HANDS
+// A palm seen from the back, fingers that wrap over or around what is held, and an open hand for gestures.
+function palm(x, y, r, col, colS) { shape(ell(x, y, r * 1.0, r * 1.12, 20), { fill: col, lw: 6, shade: () => fillOnly(ell(x + r * .45, y + r * .35, r * .6, r * .7, 12), colS, { boil: .3 }) }); }
+function finger(a, b, w, col) { shape(noodle(a, b, 0, w, w * .88), { fill: col, lw: 4.5 }); }
+// fingers curling over a top edge: dir = +1 points right, −1 left; (x, y) where the hand meets the edge
+export function fingersOver(x, y, dir, r, col) {
+  for (let k = 0; k < 3; k++) finger([x - dir * 4, y - r * 1.25 + k * r * .66], [x + dir * r * 1.2, y - r * 1.36 + k * r * .68], r * .72, col);
+}
+export function thumbFront(x, y, dir, r, col) { finger([x, y + r * .5], [x + dir * r, y + r * .2], r * .62, col); }
+// fingers wrapped round a cup from the right side across the front
+export function fingersAround(x, y, w, r, col) { for (let k = 0; k < 3; k++) finger([x + w / 2 + 4, y - r * .95 + k * r * .7], [x - w * .2, y - r * .9 + k * r * .7], r * .74, col); }
+export function handOpen(x, y, ang, r, col, colS) {
+  push(); translate(x, y); rotate(ang);
+  const L = [1.05, 1.25, 1.18, .95];
+  for (let k = 0; k < 3; k++) { const a = -0.35 + k * 0.35; finger([Math.sin(a) * r * .5, -r * .6], [Math.sin(a) * r * 1.7, -r * .6 - Math.cos(a) * r * L[k + 1]], r * .62, col); }
+  finger([-r * .7, r * .1], [-r * 1.45, -r * .5], r * .56, col);
+  shape(spline([[-r * .85, -r * .7], [r * .85, -r * .75], [r * .95, r * .55], [0, r * .95], [-r * .9, r * .5]]), { fill: col, lw: 6, shade: () => fillOnly(ell(r * .5, r * .3, r * .5, r * .6, 12), colS, { boil: .3 }) });
+  pop();
+}
+
 // ================================================================ WINNIE
 // P: { x, y, s, face, lean, bob, headTilt, look, lid, blink, closed, brow (+worried, −cross), browUp, mouth:{o,sm,w,skew}, chew (0..1 puffed cheeks),
 //      hold: 'mug' | 'sandwich' | null, armL/armR: { h:[dx,dy], bend } (hand offsets from the shoulder), shiver }
@@ -29,7 +49,8 @@ export function winnie(P) {
   push(); rotate(P.lean ?? 0);
   // back arm
   const shB = [-80, -368], shF = [78, -366];
-  const armB = P.armL || { h: [56, 120], bend: -30 }, armF = P.armR || { h: [-44, 124], bend: 30 };
+  const holding = P.hold === 'sandwich' || P.hold === 'mug';
+  const armB = P.armL || (holding ? { h: [8, 104], bend: -12 } : { h: [-10, 170], bend: -10 }), armF = P.armR || (holding ? { h: [-8, 104], bend: 12 } : { h: [8, 170], bend: 10 });
   const arm = (sh, a) => { const hp = [sh[0] + a.h[0], sh[1] + a.h[1]]; shape(noodle(sh, hp, a.bend ?? 0, 54, 44), { fill: PAL.sweater, lw: 7 }); shape(ell(hp[0], hp[1], 25, 21, 20), { fill: PAL.sweaterS, lw: 6 }); return hp; };
   const hB = arm(shB, armB);
   // sweater: oversized, ribbed hem and cuffs
@@ -40,16 +61,19 @@ export function winnie(P) {
   shape(spline([[-70, -420], [0, -432], [72, -418], [78, -386], [0, -372], [-74, -386]]), { fill: PAL.scarf, lw: 7, shade: () => fillOnly(rect(20, -440, 80, 80), PAL.scarfS, { boil: .3 }) });
   shape(rr(26, -392, 38, 116, 14), { fill: PAL.scarf, lw: 6, shade: () => { for (const yy of [-350, -318]) fillOnly(rect(20, yy, 60, 10), PAL.stripe, { boil: .2 }); } });
   for (const xx of [32, 45, 58]) stroke([[xx, -276], [xx + 1, -258]], 4);
-  // the prop in her hands
-  if (P.hold === 'mug') mugW(-6, -262);
-  else if (P.hold === 'sandwich') sandwich(-2, -262 - (P.bite ? 26 : 0), P.bitten);
-  hand(hB[0] + 6, hB[1] - 4, -0.4, 19, PAL.skinW, { fist: true });
+  // the prop in her hands: palms behind it, fingers over the top, thumbs in front
+  const hF = arm(shF, armF), r = 20;
+  if (holding) {
+    const by = P.bite ? -26 : 0, py = -262 + by;
+    palm(hB[0] + 2, py + 4, r, PAL.skinW, PAL.skinWs); palm(hF[0] - 2, py + 4, r, PAL.skinW, PAL.skinWs);
+    if (P.hold === 'mug') mugW(-2, py); else sandwich(-2, py, P.bitten);
+    fingersOver(hB[0] + 8, py - 2, 1, r, PAL.skinW); fingersOver(hF[0] - 8, py - 2, -1, r, PAL.skinW);
+    thumbFront(hB[0] + 6, py + 10, 1, r, PAL.skinW); thumbFront(hF[0] - 6, py + 10, -1, r, PAL.skinW);
+  } else { handOpen(hB[0], hB[1] + 14, Math.PI, r, PAL.skinW, PAL.skinWs); handOpen(hF[0], hF[1] + 14, Math.PI, r, PAL.skinW, PAL.skinWs); }
   // head
   push(); translate(12, -528); rotate(P.headTilt ?? 0.04);
   headW(P);
   pop();
-  const hF = arm(shF, armF);
-  hand(hF[0] - 6, hF[1] - 4, Math.PI + 0.4, 19, PAL.skinW, { fist: true });
   pop();
   pop();
 }
@@ -115,7 +139,7 @@ export function sonny(P) {
   const armB = P.armL || { h: [-22, 150], bend: -14 }, armF = P.armR || { h: [-30, 120], bend: 34 };
   const arm = (sh, a, sleeve = true) => { const hp = [sh[0] + a.h[0], sh[1] + a.h[1]]; shape(noodle(sh, hp, a.bend ?? 0, 34, 28), { fill: PAL.skinS, lw: 7 }); if (sleeve) shape(noodle(sh, [sh[0] + a.h[0] * .28, sh[1] + a.h[1] * .28], 0, 52, 46), { fill: PAL.tee, lw: 7 }); return hp; };
   const hB = arm(shB, armB);
-  hand(hB[0], hB[1], Math.PI / 2 + 0.2, 19, PAL.skinS, {});
+  handOpen(hB[0], hB[1] + 12, Math.PI - 0.15, 19, PAL.skinS, PAL.skinSs);
   // shorts
   shape(spline([[-82, -210], [82, -210], [88, -128], [8, -124], [0, -150], [-8, -124], [-88, -128]]), { fill: PAL.shorts, lw: 7, shade: () => fillOnly(rect(30, -220, 80, 120), PAL.shortsS, { boil: .3 }) });
   // T-shirt with sweat patches
@@ -129,9 +153,9 @@ export function sonny(P) {
   pop();
   // front arm: holds the iced tea (or the chips)
   const hF = arm(shF, armF);
-  if (P.hold === 'tea') icedTea(hF[0] - 4, hF[1] - 70, P.t || 0);
-  if (P.hold === 'chips') chips(hF[0] + 10, hF[1] - 40);
-  hand(hF[0], hF[1], -Math.PI / 2 + 0.3, 19, PAL.skinS, { fist: !!P.hold });
+  if (P.hold === 'tea') { palm(hF[0] + 26, hF[1] - 6, 19, PAL.skinS, PAL.skinSs); icedTea(hF[0] - 6, hF[1] - 20, P.t || 0); fingersAround(hF[0] - 6, hF[1] - 4, 60, 19, PAL.skinS); }
+  else if (P.hold === 'chips') { palm(hF[0] + 30, hF[1] - 6, 19, PAL.skinS, PAL.skinSs); chips(hF[0] - 4, hF[1] - 20); fingersAround(hF[0] - 4, hF[1], 100, 19, PAL.skinS); }
+  else handOpen(hF[0], hF[1] + 12, Math.PI + 0.15, 19, PAL.skinS, PAL.skinSs);
   pop();
   if (P.sweat != null) { const u = P.sweat % 1; sweat(-70, -650 + u * 40, 1); sweat(130, -630 + ((u + .5) % 1) * 40, .8); }
   pop();

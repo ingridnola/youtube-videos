@@ -32,3 +32,7 @@ LEMO_ANGLE=swiftshader node core/render/still.mjs <path-to>/short-v2 1.5 3.0 5 -
 - Fonts: Baloo 2, IBM Plex Mono, LXGW WenKai (all SIL OFL, licence files next to each font).
 - `pencil-v1/main.js` adapts the Lemo-Opuscar colored-pencil demo engine (MIT).
 - Facts and sources: `episodes/01-why-shes-always-cold/pencil-v1/FACTS.md`.
+
+# Studio (Remotion)
+`studio/` is the Remotion project for story shorts, built on the cartoon-3d-short skill templates (MIT, fahniazz/claude-shorts-skills).
+Render stills: `cd studio && CHROME_PATH=<chrome> REMOTION_GL=angle node scripts/bridge-stills.mjs out/name_ 60,330 0.5` (in a cloud session without a GPU use REMOTION_GL=swangle).

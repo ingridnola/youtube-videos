@@ -1,0 +1,28 @@
+{
+  "name": "youtube-videos-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remotion project for our story shorts (three.js world + 2D cast). Templates from the cartoon-3d-short skill (MIT, fahniazz/claude-shorts-skills).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.0.4",
+    "@remotion/bundler": "4.0.540",
+    "@remotion/cli": "4.0.540",
+    "@remotion/renderer": "4.0.540",
+    "@remotion/three": "4.0.540",
+    "postprocessing": "6.36.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.540",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.6.0"
+  }
+}

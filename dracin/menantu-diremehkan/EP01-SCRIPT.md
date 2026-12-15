@@ -20,10 +20,11 @@ Lokasi: rumah Bu Ratmi di Bekasi, ruang tamu disulap jadi tempat arisan ulang ta
 
 Teks akhir (kecil): "Bersambung — Episode 2"
 
-## 3 judul
-1. **Kado Menantu Dibuang ke Tempat Sampah… Padahal Dia Pemilik Perusahaan**
-2. **Mertua Malu Punya Menantu Ojol (Eps 1)**
-3. **Disuruh Sembunyi di Dapur Saat Bos Besar Datang**
+## Judul (dipilih 15 Des 2026): **Mertua Malu Punya Menantu Ojol (Eps 1)**
+
+Opsi lain yang tidak dipakai:
+- Kado Menantu Dibuang ke Tempat Sampah… Padahal Dia Pemilik Perusahaan
+- Disuruh Sembunyi di Dapur Saat Bos Besar Datang
 
 ## Catatan produksi
 - Tempo: shot berganti ±2–5 detik, setiap shot punya gerak kamera; reaksi ibu-ibu di ≥ 1/4 shot.

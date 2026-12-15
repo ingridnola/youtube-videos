@@ -571,8 +571,8 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | "letter" | "scroll" | "pouch" | "brick"
-  | "helmet" | "phone" | "fan" | "bag" | "envelope";
-const HELD = new Set(["letter", "scroll", "pouch", "brick", "helmet", "phone", "fan", "bag", "envelope"]);
+  | "helmet" | "phone" | "fan" | "bag" | "envelope" | "watchbox" | "giftbox";
+const HELD = new Set(["letter", "scroll", "pouch", "brick", "helmet", "phone", "fan", "bag", "envelope", "watchbox", "giftbox"]);
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -673,6 +673,16 @@ const heldProp = (p: Pen, prop: string, hx: number, hy: number, u: number) => {
     p.poly(rrect(hx - 24 * u, hy + 2 * u, hx + 24 * u, hy + 34 * u, 6 * u), "#d98f6a", 2.2 * u);
     p.poly([[hx - 24 * u, hy + 4 * u], [hx + 24 * u, hy + 4 * u], [hx, hy + 18 * u]], "#c57a56", 1.6 * u);
     p.dot(hx, hy + 17 * u, 3 * u, GOLD);
+  } else if (prop === "watchbox") { // open box, a gold watch on the cushion
+    p.poly([[hx - 26 * u, hy - 30 * u], [hx + 26 * u, hy - 30 * u], [hx + 22 * u, hy - 50 * u], [hx - 22 * u, hy - 50 * u]], "#3a2340", 1.8 * u);
+    p.poly(rrect(hx - 28 * u, hy - 30 * u, hx + 28 * u, hy + 8 * u, 3 * u), "#4a2c52", 2 * u);
+    p.poly(rrect(hx - 22 * u, hy - 26 * u, hx + 22 * u, hy + 2 * u, 3 * u), "#f2e6d8", 1.2 * u);
+    p.ell(hx, hy - 12 * u, 10 * u, 10 * u, GOLD, 2 * u); p.ell(hx, hy - 12 * u, 6.5 * u, 6.5 * u, "#fff6dc", 1.2 * u);
+    p.stroke([[hx, hy - 12 * u], [hx + 3 * u, hy - 16 * u]], 1.2 * u);
+  } else if (prop === "giftbox") { // the small wrapped gift
+    p.poly(rrect(hx - 22 * u, hy - 30 * u, hx + 22 * u, hy + 6 * u, 3 * u), "#4f8fd1", 2 * u);
+    p.band([[hx, hy - 30 * u], [hx, hy + 6 * u]], "#f2c84b", 5 * u, 0.8 * u);
+    p.ell(hx - 7 * u, hy - 34 * u, 8 * u, 5 * u, "#f2c84b", 1.4 * u); p.ell(hx + 7 * u, hy - 34 * u, 8 * u, 5 * u, "#f2c84b", 1.4 * u);
   } else if (prop === "envelope") { // the Rp50k gift: a plain white envelope
     p.poly([[hx - 30 * u, hy - 22 * u], [hx + 30 * u, hy - 24 * u], [hx + 30 * u, hy + 12 * u], [hx - 30 * u, hy + 14 * u]], "#f6f2ea", 2 * u);
     p.stroke([[hx - 30 * u, hy - 22 * u], [hx, hy - 2 * u], [hx + 30 * u, hy - 24 * u]], 1.6 * u, "#b9b0a2");

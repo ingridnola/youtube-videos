@@ -29,6 +29,8 @@ export type Outfit = {
   hijab?: string; hijabTrim?: string; nose?: boolean; pattern?: "batik" | "floral" | "lace" | "check"; patternCol?: string;
   zip?: string; stripe?: string; standCollar?: boolean; shirtCollar?: boolean; chain?: boolean; bangles?: boolean; watch?: boolean;
   slick?: boolean; hairpin?: boolean; earrings?: boolean; brooch?: boolean;
+  /** wide culottes over the legs, a tunic hem to mid-thigh, the hijab worn as a pashmina (one tail over the shoulder) */
+  kulot?: boolean; tunic?: boolean; pashmina?: boolean;
 };
 type P2 = [number, number];
 
@@ -386,12 +388,19 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
   if (o.hat === "hijab") { // the drape: frames the face, falls over the shoulders and chest
     const col = o.hijab ?? "#e9a38f", dx = side ? -0.12 * H.a : 0, a = H.a, b = H.b, x = cx + dx;
     const top = ellPts(x, hc - 0.02 * b, 1.13 * a, 1.1 * b, 180, 360, 0, 40);
-    const pts: P2[] = [...top, [x + 1.18 * a, hc + 0.6 * b], [x + 1.3 * a, hc + 1.45 * b], [x + 1.1 * a, hc + 2.05 * b],
-      [x + 0.3 * a, hc + 2.3 * b], [x - 0.3 * a, hc + 2.3 * b], [x - 1.1 * a, hc + 2.05 * b], [x - 1.3 * a, hc + 1.45 * b], [x - 1.18 * a, hc + 0.6 * b]];
+    const pts: P2[] = o.pashmina // shorter, tighter wrap; the long tail falls down the right side of the chest
+      ? [...top, [x + 1.16 * a, hc + 0.6 * b], [x + 1.22 * a, hc + 1.4 * b], [x + 1.02 * a, hc + 2.9 * b], [x + 0.62 * a, hc + 3.0 * b],
+        [x + 0.5 * a, hc + 1.75 * b], [x - 0.2 * a, hc + 1.62 * b], [x - 0.95 * a, hc + 1.42 * b], [x - 1.16 * a, hc + 0.6 * b]]
+      : [...top, [x + 1.18 * a, hc + 0.6 * b], [x + 1.3 * a, hc + 1.45 * b], [x + 1.1 * a, hc + 2.05 * b],
+        [x + 0.3 * a, hc + 2.3 * b], [x - 0.3 * a, hc + 2.3 * b], [x - 1.1 * a, hc + 2.05 * b], [x - 1.3 * a, hc + 1.45 * b], [x - 1.18 * a, hc + 0.6 * b]];
     p.shadedFill(pts, col, mix(col, mul(col, SH_CLOTH), 0.55), light, 1.3 * a, 0.35);
-    p.clip(pts, () => { // two soft fold lines under the chin
-      p.arc(x, hc + 1.25 * b, 0.62 * a, 0.42 * b, 25, 155, 1.6 * u * 1.2, mul(col, SH_CLOTH));
-      p.arc(x, hc + 1.55 * b, 0.8 * a, 0.42 * b, 30, 150, 1.6 * u * 1.2, mul(col, SH_CLOTH));
+    p.clip(pts, () => { // soft fold lines: under the chin, or diagonal swags toward the tail
+      if (o.pashmina) for (const k of [0, 1, 2])
+        p.stroke([[x - 0.8 * a, hc + (1.15 + 0.12 * k) * b], [x + 0.1 * a, hc + (1.3 + 0.14 * k) * b], [x + 0.85 * a, hc + (1.2 + 0.5 * k) * b]], 1.9 * u, mul(col, SH_CLOTH));
+      else {
+        p.arc(x, hc + 1.25 * b, 0.62 * a, 0.42 * b, 25, 155, 1.6 * u * 1.2, mul(col, SH_CLOTH));
+        p.arc(x, hc + 1.55 * b, 0.8 * a, 0.42 * b, 30, 150, 1.6 * u * 1.2, mul(col, SH_CLOTH));
+      }
     });
     p.inkRing(pts, ow, thick);
     if (o.brooch) { p.dot(x + 0.62 * a, hc + 1.3 * b, 4.2 * u, INK); p.dot(x + 0.62 * a, hc + 1.3 * b, 3.2 * u, GOLD); }
@@ -752,6 +761,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
     }
   }
+  if (o.kulot && mode !== "sit" && mode !== "fall") for (const side of [-1, 1]) { // wide culottes, hem above the feet
+    const hem = sole - 16 * u, pc = o.pants;
+    const leg: P2[] = [[300 + side * 1.5 * u, hipY - 0.08 * HH], [300 + side * 34 * u, hipY - 0.08 * HH], [300 + side * 48 * u, hem], [300 + side * 4 * u, hem]];
+    p.gradFill(leg, pc, mul(pc, SH_CLOTH), light);
+    p.clip(leg, () => p.stroke([[300 + side * 20 * u, hipY + 0.2 * HH], [300 + side * 26 * u, hem]], 1.6 * u, mul(pc, SH_CLOTH)));
+    p.inkRing(leg, ow * 0.9, thickAngle(light));
+  }
   if (o.jarik && mode !== "sit" && mode !== "fall") {
     const w0 = ((Bd.tw / 2) * W) / 1.06 * 0.98, len = (o.jarikShort ? 0.42 : 0.74) * Bd.legs * HH;
     jarik(p, o.jarik, 300, hipY - 0.06 * HH, w0, len, u, light, thickAngle(light), ow, facing || 1);
@@ -862,6 +878,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     });
     if (o.sash && !o.beskap) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
+    if (o.tunic && mode !== "sit") { // tunic: continues the torso from its widest line, flares to mid-thigh, side slits
+      const y0 = tcy, y1 = torsoBot + 0.42 * HH, x0 = 0.99 * T.a;
+      const hemP: P2[] = [[tcx - x0, y0], [tcx + x0, y0], [tcx + 1.2 * T.a, y1], [tcx + 0.4 * T.a, y1 + 2 * u], [tcx - 0.4 * T.a, y1 + 2 * u], [tcx - 1.2 * T.a, y1]];
+      p.gradFill(hemP, o.jacket, mul(o.jacket, SH_CLOTH), light);
+      p.stroke([[tcx - x0, y0], [tcx - 1.2 * T.a, y1], [tcx - 0.4 * T.a, y1 + 2 * u], [tcx + 0.4 * T.a, y1 + 2 * u], [tcx + 1.2 * T.a, y1], [tcx + x0, y0]], ow, INK);
+      for (const sd of [-1, 1]) p.stroke([[tcx + sd * 1.12 * T.a, y1 - 0.14 * HH], [tcx + sd * 1.17 * T.a, y1]], 1.6 * u, INK);
+    }
     if (o.keris) keris(p, tcx + 0.62 * T.a, torsoBot - 0.34 * HH, u, 1);
     if (o.chain) { p.arc(tcx, chin + 0.02 * HH, 0.3 * T.a, 0.15 * HH, 25, 155, 4.4 * u, INK); p.arc(tcx, chin + 0.02 * HH, 0.3 * T.a, 0.15 * HH, 25, 155, 2.6 * u, GOLD); }
   }

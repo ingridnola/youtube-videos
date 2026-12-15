@@ -16,7 +16,7 @@ export const CAST: CastMember[] = [
     o: { jacket: "#8a3b2a", pattern: "batik", patternCol: "#e7c37a", shirtCollar: true, watch: true, pants: "#2f3442", boots: "#3b2a22", hat: "hair", hair: "#141012",
       slick: true, build: "stout", skin: "#bf8255", nose: true } },
   { id: "mira", name: "Mira", role: "31, kakak Sari", seed: 53, prop: "bag", expr: "suspicious", exprs: ["suspicious", "grin", "whistle", "shock"],
-    o: { jacket: "#f4efe9", dress: "#3d4d63", pants: "#3d4d63", boots: "#e2c9b0", hat: "hijab", hijab: "#c98aa0", hijabTrim: "#f3dfe5", brooch: true, bangles: true, skin: "#ddb08a", nose: true } },
+    o: { jacket: "#f4efe9", tunic: true, kulot: true, pants: "#3d4d63", boots: "#e2c9b0", hat: "hijab", pashmina: true, hijab: "#c98aa0", hijabTrim: "#f3dfe5", brooch: true, bangles: true, skin: "#ddb08a", nose: true } },
   { id: "hendra", name: "Hendra", role: "36, suami Mira", seed: 67, expr: "grin", exprs: ["grin", "laugh", "nervous", "dazed"], arm: "chest",
     o: { jacket: "#2c5f7a", pattern: "floral", patternCol: "#e8e0c8", shirtCollar: true, chain: true, watch: true, pants: "#c9b79a", boots: "#5a3b2a",
       hat: "hair", hair: "#18120f", moustache: "#18120f", skin: "#a96f45", nose: true } },
